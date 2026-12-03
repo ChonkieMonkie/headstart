@@ -66,8 +66,10 @@ import {
   deleteTodo,
   type EarnedCrate,
   type EventStore,
+  type ExportFile,
   earnPlaque,
   equipItem,
+  exportCsv,
   extendSession,
   focusedMs,
   giftsDue,
@@ -78,6 +80,8 @@ import {
   levelInfo,
   localDayKey,
   MemoryEventStore,
+  type MovedSlot,
+  movedSlots,
   moveTodo,
   type OddsRow,
   openCrate,
@@ -97,6 +101,7 @@ import {
   plaqueStandings,
   plaquesToEarn,
   presetFor,
+  presetRange,
   type Reflection,
   rankFor,
   rateSession,
@@ -110,6 +115,10 @@ import {
   reviewsForToday,
   type SetProgress,
   type Settings,
+  START_EARLY_MINUTES,
+  type StatsFilter,
+  type StatsPreset,
+  type StatsReport,
   StudyEngine,
   type StudyEvent,
   type StudyStats,
@@ -119,6 +128,7 @@ import {
   setSessionMode,
   simulateStudy,
   startSession,
+  statsFor,
   streakFlames,
   type Task,
   type Thought,
@@ -433,6 +443,12 @@ export class Study {
     return state ? plansOn(state, day, this.now) : [];
   }
 
+  /** The day's plan slots whose session happened at another time: drawn as a faint outline. */
+  movedSlots(day: string): MovedSlot[] {
+    const state = this.state;
+    return state ? movedSlots(state, day, this.now) : [];
+  }
+
   get todayPlans(): PlanView[] {
     return this.plansOn(localDayKey(this.now));
   }
@@ -443,10 +459,36 @@ export class Study {
     return state ? upcomingPlan(state, this.now) : null;
   }
 
+  /** The next plan can be carried out now: its slot starts within 30 minutes. */
+  get upNextStartable(): boolean {
+    const next = this.upNext;
+    return next !== null && next.startAt - this.now <= START_EARLY_MINUTES * MINUTE;
+  }
+
   /**
    * Stats only change with the log or the day, so they are worked out once
    * per change instead of on every tick of the clock.
    */
+  /** Everything on the Stats page for a range and courses, also used by the exports. */
+  statsFor(filter: StatsFilter): StatsReport | null {
+    const state = this.state;
+    if (!state) return null;
+    this.version;
+    return statsFor(state, filter, this.context, this.now);
+  }
+
+  /** The CSV export files for a range and courses. */
+  exportCsv(filter: StatsFilter, includeNotes: boolean): ExportFile[] {
+    const state = this.state;
+    return state ? exportCsv(state, filter, this.context, Date.now(), { includeNotes }) : [];
+  }
+
+  /** The range of a Stats preset, ending today. */
+  rangeOf(preset: Exclude<StatsPreset, "custom">): { from: number; to: number } {
+    const state = this.state;
+    return state ? presetRange(preset, state, this.now) : { from: this.now, to: this.now };
+  }
+
   stats(days = 7): StudyStats | null {
     const state = this.state;
     if (!state) return null;
@@ -1115,13 +1157,20 @@ export class Study {
       planId = planToStartNow(engine.state, now, rules)?.id;
     }
     const plan = planId ? engine.state.plans.get(planId) : undefined;
+    // A plan started before its on-time window (up to 30 minutes early) is
+    // carried out without scoring its start, like one started from its task.
+    if (plan && options.planId && !isOnTime(now, plan.startAt, rules) && now < plan.startAt) {
+      adoptPlan = true;
+    }
     const minutes = options.minutes ?? plan?.minutes ?? engine.state.settings.focusMinutes;
-    // Bring the chosen to-dos, or else the task's next step, unless the plan brings its own.
+    // Bring the chosen to-dos, or else the task's next step, unless the plan
+    // brings its own. A plan for a task brings that task's next step too.
     const planBrings = planId ? todosForPlan(engine.state, planId).length > 0 : false;
+    const bringTask = options.taskId ?? plan?.taskId ?? null;
     const bring =
       options.todoIds ??
-      (options.taskId && !planBrings
-        ? this.startChoices(options.taskId)
+      (bringTask && !planBrings
+        ? this.startChoices(bringTask)
             .slice(0, 1)
             .map((t) => t.id)
         : []);
@@ -1137,6 +1186,8 @@ export class Study {
         ...(adoptPlan ? { adoptPlan } : {}),
         ...(options.taskId ? { taskId: options.taskId } : {}),
         ...(mode ? { mode } : {}),
+        now,
+        ...(engine.context.dayKey ? { dayKey: engine.context.dayKey } : {}),
       }),
     );
     if (!result.ok) {

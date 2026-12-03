@@ -18,6 +18,7 @@
 
 <!-- Courses, their tasks and to-dos. Every task starts with a concrete first to-do, so starting never needs a decision. -->
 <script lang="ts">
+  import ArchivedCourses from "$lib/components/ArchivedCourses.svelte";
   import MathText from "$lib/components/MathText.svelte";
   import { tick } from "svelte";
   import {
@@ -228,9 +229,7 @@
   </section>
 {/each}
 
-{#if study.archivedCourses.length > 0}
-  <p class="archived">Archived: {study.archivedCourses.map((c) => c.name).join(", ")}</p>
-{/if}
+<ArchivedCourses {study} />
 
 <style>
   .top {
@@ -485,11 +484,6 @@
     font-size: 12px;
     font-weight: 700;
     color: var(--hs-ink-subtle);
-  }
-
-  .archived {
-    color: var(--hs-ink-subtle);
-    font-size: 14px;
   }
 
   button:focus-visible,

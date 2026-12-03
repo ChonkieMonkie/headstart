@@ -36,6 +36,7 @@ import {
   type Plan,
   planSession,
   presetFor,
+  sessionTimes,
   updatePlan,
 } from "@headstart/core";
 import { untrack } from "svelte";
@@ -106,6 +107,9 @@ function load(): Saved {
 
 const second = (ms: number) => Math.round(ms / 1000) * 1000;
 
+/** The app version that last ran on this computer (localStorage). */
+const VERSION_KEY = "headstart.appVersion";
+
 export class AppleSync {
   /** Only in the installed app on a Mac. */
   readonly available = inTauri && /Mac/.test(navigator.userAgent);
@@ -114,6 +118,8 @@ export class AppleSync {
   saved = $state<Saved>(load());
   lastSync = $state<number | null>(null);
   error = $state<string | null>(null);
+  /** The app was updated since it last ran, so a lost permission is most likely from the update. */
+  updated = $state(false);
   #busy: AppleEvent[] = [];
   #busyKey = "";
   #running = false;
@@ -128,6 +134,16 @@ export class AppleSync {
 
   get on(): boolean {
     return this.available && this.saved.enabled && this.status === "granted";
+  }
+
+  /**
+   * Sync was on, but macOS no longer gives access: most often after an update,
+   * which resets the permission. Today then asks once with a card.
+   */
+  get accessLost(): boolean {
+    return (
+      this.available && this.saved.enabled && this.status !== "granted" && this.status !== "unknown"
+    );
   }
 
   get calendarName(): string {
@@ -162,6 +178,7 @@ export class AppleSync {
     } catch (error) {
       this.error = String(error);
     }
+    await this.#noteVersion();
     this.#stop.push(appleCalendar.onChange(() => this.schedule()));
     const interval = setInterval(() => this.schedule(), CHECK_MS);
     this.#stop.push(() => clearInterval(interval));
@@ -176,6 +193,19 @@ export class AppleSync {
         });
       }),
     );
+  }
+
+  /** Remembers the app version, to tell whether the app was updated since it last ran. */
+  async #noteVersion(): Promise<void> {
+    try {
+      const { getVersion } = await import("@tauri-apps/api/app");
+      const version = await getVersion();
+      const before = localStorage.getItem(VERSION_KEY);
+      this.updated = before !== null && before !== version;
+      localStorage.setItem(VERSION_KEY, version);
+    } catch {
+      // without a version the card just leaves out "updated"
+    }
   }
 
   stop(): void {
@@ -406,8 +436,28 @@ export class AppleSync {
     for (const [key, link] of Object.entries(links)) {
       if (groups.has(key)) continue;
       const any = [...state.plans.values()].filter((p) => blockKey(p) === key);
-      if (any.length === 0 || any.every((p) => p.cancelled))
+      if (any.length === 0 || any.every((p) => p.cancelled)) {
         await appleCalendar.delete(link.eventId).catch(() => {});
+      } else {
+        // A session done at another time than planned: once it has ended, its
+        // event moves to when it really happened, as in the week plan.
+        const started = any.filter((p) => !p.cancelled);
+        const only = started.length === 1 ? started[0] : undefined;
+        const times = only ? sessionTimes(state, only, now) : null;
+        if (only && times) {
+          if (!only.sessionId || !state.sessions.has(only.sessionId)) continue;
+          const { eventId, ...rest } = link;
+          await appleCalendar
+            .save({
+              id: eventId,
+              calendarId,
+              ...rest,
+              start: second(times.start),
+              end: second(times.end),
+            })
+            .catch(() => {});
+        }
+      }
       delete links[key];
     }
     const logged = await this.#syncLogged(calendarId, events, linked, now, log);

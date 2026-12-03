@@ -70,6 +70,10 @@
     return `Due in ${days} days`;
   }
 
+  /** A part of the task's sessions as a share of the bar, in percent. */
+  const share = (part: number, p: TaskToPlan["progress"]) =>
+    (part / Math.max(1, p.done + p.planned + (p.left ?? 0))) * 100;
+
   function meta(row: TaskToPlan): string {
     const p = row.progress;
     if (p.estimate === null) return p.done + p.planned > 0 ? `${p.done} done · ${p.planned} planned` : "Not estimated";
@@ -128,10 +132,9 @@
         <div class="meta">
           {#if p.estimate !== null}
             <button type="button" class="estimate" aria-expanded={sizing === row.task.id} aria-label="{meta(row)}. Change how much work it is" onclick={() => toggleSizer(row)}>
-              <span class="pips" aria-hidden="true">
-                {#each { length: Math.min(p.done, 12) } as _, i (i)}<span class="pip done"></span>{/each}
-                {#each { length: Math.min(p.planned, 12) } as _, i (i)}<span class="pip planned"></span>{/each}
-                {#each { length: Math.min(p.left ?? 0, 12) } as _, i (i)}<span class="pip left"></span>{/each}
+              <span class="progress" aria-hidden="true">
+                {#if p.done > 0}<span class="seg done" style:width="{share(p.done, p)}%"></span>{/if}
+                {#if p.planned > 0}<span class="seg planned" style:width="{share(p.planned, p)}%"></span>{/if}
               </span>
               <span class="meta-text">{meta(row)}</span>
             </button>
@@ -346,35 +349,35 @@
     text-overflow: ellipsis;
   }
 
-  .pips {
-    display: inline-flex;
-    gap: 3px;
-    flex: none;
+  /* Sessions done and planned as one slim bar, so any number of sessions fits the card. */
+  .progress {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--hs-line);
   }
 
-  .pip {
-    width: 14px;
-    height: 6px;
-    box-sizing: border-box;
-    border-radius: 3px;
+  .seg {
+    height: 100%;
   }
 
-  .pip.done {
+  .seg.done {
     background: var(--hs-success);
   }
 
-  .pip.planned {
+  .seg.planned {
     background: var(--hs-accent);
-  }
-
-  .pip.left {
-    border: 1.5px solid var(--hs-ink-disabled);
   }
 
   .estimate {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    flex: 1;
     min-width: 0;
     padding: 2px 4px;
     margin: -2px -4px;

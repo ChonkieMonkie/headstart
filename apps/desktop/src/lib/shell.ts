@@ -143,6 +143,37 @@ export const appleCalendar = {
   },
 };
 
+/**
+ * Saves the CSV export in a new folder the user names in the save dialog.
+ * Returns the folder, or null when cancelled. In the browser preview each file
+ * downloads instead.
+ */
+export async function saveExport(
+  folder: string,
+  files: { name: string; text: string }[],
+): Promise<string | null> {
+  if (inTauri) return invoke<string | null>("save_export", { folder, files });
+  for (const file of files) {
+    const url = URL.createObjectURL(new Blob([file.text], { type: "text/csv;charset=utf-8" }));
+    const link = Object.assign(document.createElement("a"), {
+      href: url,
+      download: `${folder}-${file.name}`,
+    });
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+  return "Downloads";
+}
+
+/** Opens the system print dialog for the page, where "Save as PDF" is offered. */
+export async function printPage(): Promise<void> {
+  if (inTauri && /Mac/.test(navigator.userAgent)) {
+    await invoke("print_page");
+    return;
+  }
+  window.print();
+}
+
 export async function openMainWindow(): Promise<void> {
   if (inTauri) await invoke("open_main_window");
 }

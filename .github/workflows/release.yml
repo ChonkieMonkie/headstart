@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
 
       - uses: actions/setup-node@v5
         with:
@@ -79,6 +79,31 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # macOS builds are signed with Headstart's own certificate (self-signed, not
+      # notarized). A stable signature lets macOS keep permissions such as calendar
+      # access across updates; ad-hoc builds lose them with every release. Tauri
+      # cannot look up a self-signed certificate itself, so it is imported into a
+      # temporary keychain here and Tauri gets its fingerprint as the identity.
+      - name: Import the macOS signing certificate
+        if: runner.os == 'macOS'
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password="$(openssl rand -hex 24)"
+          echo "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -f pkcs12 -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/signing.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity="$(security find-identity -p codesigning "$keychain" | awk '/"Headstart Code Signing"/ { print $2; exit }')"
+          if [ -z "$identity" ]; then echo "The signing certificate was not found."; exit 1; fi
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -90,8 +115,20 @@ jobs:
           tauriScript: pnpm tauri
           tagName: v__VERSION__
           releaseName: Headstart v__VERSION__
-          releaseBody: Download the installer for your system below. Builds are not code signed yet, so see the README for the first-install steps.
+          releaseBody: Download the installer for your system below. The builds are not notarized or signed by Apple or Microsoft, so see the README for the first-install steps.
           releaseDraft: true
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+      # Stops the release if a Mac build came out ad-hoc signed or without the
+      # calendar entitlement, before the draft is published.
+      - name: Check the macOS signature
+        if: runner.os == 'macOS'
+        run: |
+          app="apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/macos/Headstart.app"
+          codesign --verify --deep --strict "$app"
+          requirement="$(codesign -d -r- "$app" 2>&1)"
+          echo "$requirement"
+          echo "$requirement" | grep -q 'identifier "app.headstart.desktop" and certificate leaf'
+          codesign -d --entitlements - "$app" 2>&1 | grep -q 'com.apple.security.personal-information.calendars'

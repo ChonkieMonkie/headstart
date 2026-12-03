@@ -24,3 +24,12 @@ export const MODE_LABELS: Record<WorkMode, { name: string; hint: string }> = {
   explain: { name: "Explain", hint: "Teach it out loud or in your own words" },
   read: { name: "Read", hint: "New material from the book or notes" },
 };
+
+/** Colours of the work modes in Stats charts; "not picked" is the faintest. */
+export const MODE_COLORS: Record<WorkMode | "none", string> = {
+  test: "var(--hs-accent)",
+  mixed: "#2F7FD8",
+  explain: "#E8890C",
+  read: "var(--hs-ink-disabled)",
+  none: "var(--hs-line)",
+};

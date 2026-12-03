@@ -33,6 +33,7 @@ import { plaquesToEarn } from "./plaques.ts";
 import { checkSettings, type Settings } from "./settings.ts";
 import {
   type CoreContext,
+  localDayKey,
   openPlanFor,
   owns,
   type Plan,
@@ -80,7 +81,18 @@ export interface StartSessionInput {
   taskId?: string;
   /** What kind of studying it is meant to be. */
   mode?: WorkMode;
+  /**
+   * The time now. With it, a plan can only be carried out on its own day and
+   * at most START_EARLY_MINUTES before its slot, so a plan days ahead is never
+   * linked to a session today.
+   */
+  now?: number;
+  /** Local day of a moment, for the same-day check. Defaults to the local day. */
+  dayKey?: (ms: number) => string;
 }
+
+/** How long before its slot a planned session can be carried out. Later plans stay on their day. */
+export const START_EARLY_MINUTES = 30;
 
 export function startSession(
   state: ProgressState,
@@ -95,6 +107,13 @@ export function startSession(
   if (input.planId) {
     if (!plan || plan.cancelled) return reject("That planned session no longer exists");
     if (plan.sessionId !== null) return reject("That planned session has already started");
+    if (input.now !== undefined) {
+      const dayKey = input.dayKey ?? localDayKey;
+      const tooEarly = plan.startAt - input.now > START_EARLY_MINUTES * 60_000;
+      if (dayKey(plan.startAt) !== dayKey(input.now) || (tooEarly && !input.adoptPlan)) {
+        return reject("That session is planned for later");
+      }
+    }
   }
   const plannedStartAt = plan && !input.adoptPlan ? new Date(plan.startAt) : input.plannedStartAt;
   const taskId = input.taskId ?? plan?.taskId ?? undefined;
@@ -461,6 +480,17 @@ export function archiveCourse(
   if (!course) return reject("Unknown course");
   if (course.archived) return reject("That course is already archived");
   return accept({ type: "course.archived", courseId });
+}
+
+/** Brings an archived course back. Its tasks, to-dos and plans were kept, so they come back too. */
+export function restoreCourse(
+  state: ProgressState,
+  courseId: string,
+): CommandResult<EventOf<"course.restored">> {
+  const course = state.courses.get(courseId);
+  if (!course) return reject("Unknown course");
+  if (!course.archived) return reject("That course is not archived");
+  return accept({ type: "course.restored", courseId });
 }
 
 export function createTask(

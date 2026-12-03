@@ -57,6 +57,63 @@ export interface PlanView {
   status: PlanStatus;
   course: Course | null;
   task: Task | null;
+  /**
+   * Where it is drawn. The plan's own slot, or for a session that was done (or
+   * is running) at another time, when that session really happened.
+   */
+  start: number;
+  end: number;
+  /** The session happened outside the plan's slot: the slot it left, or null. */
+  movedFrom: number | null;
+}
+
+/** A plan's slot that its session left: drawn as a faint outline where it was. */
+export interface MovedSlot {
+  plan: Plan;
+  course: Course | null;
+  task: Task | null;
+  start: number;
+  end: number;
+}
+
+/**
+ * How far before its slot a session can start and still count as in the slot.
+ * Matches START_EARLY_MINUTES in commands.ts.
+ */
+const IN_SLOT_EARLY_MINUTES = 30;
+
+/**
+ * When the session that carried out a plan really happened, if it was outside
+ * the plan's slot: started more than 30 minutes before it, or after it ended.
+ * Null for a plan in its own slot or not started.
+ */
+export function sessionTimes(
+  state: ProgressState,
+  plan: Plan,
+  now: number,
+): { start: number; end: number } | null {
+  if (plan.sessionId === null) return null;
+  const record = state.sessions.get(plan.sessionId);
+  const active = state.active?.sessionId === plan.sessionId ? state.active : null;
+  const start = record?.startedAt ?? active?.startedAt;
+  if (start === undefined) return null;
+  const slotEnd = plan.startAt + plan.minutes * MINUTE;
+  if (start >= plan.startAt - IN_SLOT_EARLY_MINUTES * MINUTE && start < slotEnd) return null;
+  const end = record?.endedAt ?? Math.max(now, start + plan.minutes * MINUTE);
+  return { start, end };
+}
+
+function viewOf(state: ProgressState, plan: Plan, now: number): PlanView {
+  const moved = sessionTimes(state, plan, now);
+  return {
+    plan,
+    status: statusOf(state, plan, now),
+    course: plan.courseId ? (state.courses.get(plan.courseId) ?? null) : null,
+    task: plan.taskId ? (state.tasks.get(plan.taskId) ?? null) : null,
+    start: moved?.start ?? plan.startAt,
+    end: moved?.end ?? plan.startAt + plan.minutes * MINUTE,
+    movedFrom: moved ? plan.startAt : null,
+  };
 }
 
 /** A plan counts as missed once its whole slot has passed without a start. */
@@ -79,17 +136,34 @@ export function plansOn(
   dayKey: (ms: number) => string = localDayKey,
 ): PlanView[] {
   const views = [...state.plans.values()]
-    .filter((plan) => !plan.cancelled && dayKey(plan.startAt) === day)
-    .sort((a, b) => a.startAt - b.startAt)
-    .map((plan) => ({
-      plan,
-      status: statusOf(state, plan, now),
-      course: plan.courseId ? (state.courses.get(plan.courseId) ?? null) : null,
-      task: plan.taskId ? (state.tasks.get(plan.taskId) ?? null) : null,
-    }));
+    .filter((plan) => !plan.cancelled)
+    .map((plan) => viewOf(state, plan, now))
+    .filter((view) => dayKey(view.start) === day)
+    .sort((a, b) => a.start - b.start);
   const next = views.find((v) => v.status === "planned");
   if (next && !state.active) next.status = "next";
   return views;
+}
+
+/** The day's plan slots whose session happened at another time, for a faint outline. */
+export function movedSlots(
+  state: ProgressState,
+  day: string,
+  now: number,
+  dayKey: (ms: number) => string = localDayKey,
+): MovedSlot[] {
+  const slots: MovedSlot[] = [];
+  for (const plan of state.plans.values()) {
+    if (plan.cancelled || dayKey(plan.startAt) !== day || !sessionTimes(state, plan, now)) continue;
+    slots.push({
+      plan,
+      course: plan.courseId ? (state.courses.get(plan.courseId) ?? null) : null,
+      task: plan.taskId ? (state.tasks.get(plan.taskId) ?? null) : null,
+      start: plan.startAt,
+      end: plan.startAt + plan.minutes * MINUTE,
+    });
+  }
+  return slots.sort((a, b) => a.start - b.start);
 }
 
 /** The next plan that can still be started: not started, not cancelled, not missed. */
@@ -444,22 +518,25 @@ export function loggedBlocks(state: ProgressState, from: number, to: number): Lo
   return blocks;
 }
 
-/** Groups a day's plans into blocks (a plan on its own is a block of one). */
+/**
+ * Groups a day's plans into blocks (a plan on its own is a block of one). A
+ * session done at another time leaves its block and shows on its own, where
+ * it really happened.
+ */
 export function groupBlocks(views: readonly PlanView[]): BlockView[] {
   const groups = new Map<string, PlanView[]>();
   for (const view of views) {
-    const key = blockKey(view.plan);
+    const key = view.movedFrom === null ? blockKey(view.plan) : `moved:${view.plan.id}`;
     groups.set(key, [...(groups.get(key) ?? []), view]);
   }
   return [...groups.entries()]
     .map(([key, list]) => {
-      const sorted = [...list].sort((a, b) => a.plan.startAt - b.plan.startAt);
-      const last = sorted[sorted.length - 1] ?? sorted[0];
+      const sorted = [...list].sort((a, b) => a.start - b.start);
       return {
         key,
         views: sorted,
-        start: sorted[0]?.plan.startAt ?? 0,
-        end: last ? last.plan.startAt + last.plan.minutes * MINUTE : 0,
+        start: sorted[0]?.start ?? 0,
+        end: Math.max(0, ...sorted.map((v) => v.end)),
       };
     })
     .sort((a, b) => a.start - b.start);

@@ -19,7 +19,16 @@
 <!-- Settings: session length, breaks, focus tools, reminders, calendars, the weekly look-ahead, theme, motion, your study buddy and app updates. Every change saves at once. -->
 <script lang="ts">
   import { MASCOTS } from "@headstart/content";
-  import { addCalendar, FOCUS_LENGTHS, REMIND_BEFORE, removeCalendar, type Settings, type Theme } from "@headstart/core";
+  import {
+    addCalendar,
+    FOCUS_LENGTHS,
+    isMonthDay,
+    MAX_TERM_STARTS,
+    REMIND_BEFORE,
+    removeCalendar,
+    type Settings,
+    type Theme,
+  } from "@headstart/core";
   import { lookFor, Mascot, MASCOT_NAMES, MASCOT_TINTS } from "@headstart/ui";
   import FocusToolsCard from "$lib/components/FocusToolsCard.svelte";
   import Select from "$lib/components/Select.svelte";
@@ -144,6 +153,26 @@
   ]);
 
   const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  // Term starts: the same month and day every year.
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthGroups = [{ label: "", options: MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m })) }];
+  const dateGroups = [{ label: "", options: Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: String(i + 1) })) }];
+  async function setTermStart(index: number, part: "month" | "day", value: string): Promise<void> {
+    const starts = [...settings.termStarts];
+    const [m = "01", d = "01"] = (starts[index] ?? "01-01").split("-");
+    const month = part === "month" ? value : m;
+    const longest = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][Number(month) - 1] ?? 31;
+    // A day past the end of the month moves to its last day.
+    const day = Math.min(Number(part === "day" ? value : d), longest);
+    const next = `${month}-${String(day).padStart(2, "0")}`;
+    if (!isMonthDay(next)) return;
+    starts[index] = next;
+    await save({ termStarts: starts, termStartsSet: true });
+  }
+  async function addTermStart(): Promise<void> {
+    const free = ["01-15", "03-20", "06-01", "08-25", "10-30"].find((d) => !settings.termStarts.includes(d)) ?? "06-01";
+    await save({ termStarts: [...settings.termStarts, free], termStartsSet: true });
+  }
   const dayGroups = [{ label: "", options: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ value: d, label: WEEKDAYS[d] ?? "" })) }];
   const timeGroups = $derived([
     {
@@ -480,6 +509,35 @@
         <Select value={settings.lookaheadDay} groups={dayGroups} label="Day" onchange={(v) => save({ lookaheadDay: v })} />
         <Select value={settings.lookaheadTime} groups={timeGroups} label="Time" onchange={(v) => save({ lookaheadTime: v })} />
       </div>
+    </div>
+  {/if}
+</section>
+
+<section class="card" aria-labelledby="term-h">
+  <h2 id="term-h">Terms</h2>
+  <div class="row">
+    <div class="text">
+      <span class="name">Terms start</span>
+      <span class="hint">
+        The same days every year. Stats counts "this term" from the latest one.{settings.termStartsSet ? "" : " These are the defaults until you change them."}
+      </span>
+    </div>
+  </div>
+  {#each settings.termStarts as start, i (start)}
+    <div class="row">
+      <div class="text"><span class="name">Term {i + 1}</span></div>
+      <div class="control buttons">
+        <Select value={start.slice(0, 2)} groups={monthGroups} label="Month of term {i + 1}" onchange={(v) => setTermStart(i, "month", v)} />
+        <Select value={start.slice(3)} groups={dateGroups} label="Day of term {i + 1}" onchange={(v) => setTermStart(i, "day", v)} />
+        {#if settings.termStarts.length > 1}
+          <button type="button" class="secondary" onclick={() => save({ termStarts: settings.termStarts.filter((d) => d !== start), termStartsSet: true })}>Remove</button>
+        {/if}
+      </div>
+    </div>
+  {/each}
+  {#if settings.termStarts.length < MAX_TERM_STARTS}
+    <div class="row">
+      <button type="button" class="secondary" onclick={addTermStart}>Add a term start</button>
     </div>
   {/if}
 </section>

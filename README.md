@@ -37,6 +37,7 @@ Headstart turns studying into small, concrete sessions:
 - **Showing up is what counts.** Starting on time, staying focused and writing your recall earn XP, Study Crates and plaques, and meeting your weekly goal earns bigger crates. Crates hold items for your study buddy, and they are only ever earned by studying, never sold.
 - **A missed day costs nothing.** Your goal is a number of study days a week, so one bad day never breaks a streak, and coming back after a break is welcomed, not punished.
 - **Planning fits your week.** Plan the next few days around your lectures, drag tasks into free time, and see what you planned and what you actually did in one calendar.
+- **You see where your time went.** Stats per course and per task, for the term or any range you pick, and an export to CSV or PDF before an exam.
 - **It is yours.** Everything is stored on your computer. No account, no ads, no tracking.
 
 ## How a session works
@@ -162,9 +163,9 @@ Duplicates turn into **Insight**, which crafts the exact item you are missing. B
 <p align="center"><b>Courses.</b> Course codes, exam dates, tasks and to-dos you drag into the order you want. The top one is always the next step, and each course keeps its notes.</p>
 
 <p align="center">
-  <img src="docs/readme/screen-stats.png" width="820" alt="Stats: focus time, on-time starts, the on-time streak, distraction-free share and focus rating, and minutes of focus for each of the last seven days">
+  <img src="docs/readme/screen-stats.png" width="820" alt="Stats for the term with filters for the range and courses: focus time, on-time starts, focus rating, reviews remembered, weeks met and the distraction-free share, then focus time per week split by course beside a ring of each course's share">
 </p>
-<p align="center"><b>Stats.</b> Focus time per day and per course, on-time starts, streaks, how focused your sessions felt, and your weeks with what you wrote about them.</p>
+<p align="center"><b>Stats.</b> Pick the term, a week or any range and the courses you want: focus time split by course, how you worked, every task, trends and your weeks, exported to CSV or PDF in one click.</p>
 
 ## What it does today
 
@@ -179,7 +180,8 @@ Duplicates turn into **Insight**, which crafts the exact item you are missing. B
 - **Notes per course:** every recall note of a course, searchable, with how far each one has come.
 - **Maths:** LaTeX in notes and to-dos, with a symbol bar, suggestions as you type and a live preview.
 - **Work modes:** Test myself, Mixed practice, Explain or Read, picked when you start or afterwards.
-- **Courses, tasks and to-dos:** course codes, exam dates with a countdown, and to-dos you can drag into order.
+- **Courses, tasks and to-dos:** course codes, exam dates with a countdown, and to-dos you can drag into order. Finished courses are archived with their history kept, and can be restored.
+- **Stats:** for this week, this month, the term, everything or your own dates, for all courses or the ones you pick: focus time over time split by course and its share per course, work modes, review results, every task with what is done and left, trends and your weeks. Export it as CSV files or a two-page PDF.
 - **Planned sessions and reminders:** a notification before a session starts and one gentle nudge if it has not, at most a few a day. Starting on time earns a bonus.
 - **Focus sessions** of 25 or 50 minutes or just 5, with breaks that follow the length and start once your notes are done, a long break after every fourth session in a row, and an optional automatic start of the next one.
 - **Three ways to focus:** the normal window, full screen that stays on top, or a compact timer you can drag anywhere.
@@ -188,7 +190,7 @@ Duplicates turn into **Insight**, which crafts the exact item you are missing. B
 - **Weekly goal:** study days a week with a rest day, weeks in a row instead of a daily streak, freezes that ask before they are used, and a softer week after time away.
 - **Rewards:** XP, levels with Insight and ranks, four kinds of crates (Study Crate, Weekly Gift, Streak Chest and Milestone Vault), about 1,000 items with colourways, eight sets with covers that fill up and a background for each complete set, Insight, crafting, a pity timer, and plaques that grow through five tiers.
 - **Light and dark:** a calm dark theme, a light one, or follow your computer. Picked during setup and changeable any time.
-- **Settings:** theme, session length, breaks, focus tools, reminders, nudges, sound, calendars, the weekly look-ahead, reduced motion and a test notification.
+- **Settings:** theme, session length, breaks, focus tools, reminders, nudges, sound, calendars, when your terms start, the weekly look-ahead, reduced motion and a test notification.
 - **Updates** install from inside the app.
 
 ## Roadmap
@@ -196,11 +198,11 @@ Duplicates turn into **Insight**, which crafts the exact item you are missing. B
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/roadmap-dark.png">
-    <img src="docs/readme/roadmap-light.png" width="900" alt="Three stages. 1, The study loop, all done: everything you need to study well on your own. 2, Habits and depth, mostly done: the week planner with calendar import and sync, dark mode, spaced reviews, focus tools, weekly goals with plaques, and more crates, sets and a much bigger collection are done; deeper stats are next. 3, Friends and sync: accounts and sync through a server, friends and leaderboards, study rooms, group goals and a phone companion">
+    <img src="docs/readme/roadmap-light.png" width="900" alt="Three stages. 1, The study loop, all done: everything you need to study well on your own. 2, Habits and depth, all done: the week planner with calendar import and sync, dark mode, spaced reviews, focus tools, weekly goals with plaques, more crates, sets and a much bigger collection, and deeper stats with export. 3, Friends and sync: accounts and sync through a server, friends and leaderboards, study rooms, group goals and a phone companion">
   </picture>
 </p>
 
-Headstart grows in three stages. **Stage 1 is out** ([v0.2.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.2.0)), and **stage 2** is well under way: the week planner and dark mode came in [v0.3.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.3.0), spaced reviews, focus tools, weekly goals and plaques in [v0.4.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.4.0), and new crates, eight sets and about 1,000 items in [v0.5.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.5.0). Deeper stats come next. Each stage ships in small releases, and installed apps update themselves. Stages 1 and 2 never need a server; stage 3 adds an optional one for sync and friends, and the app keeps working fully offline.
+Headstart grows in three stages. **Stage 1 is out** ([v0.2.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.2.0)), and **stage 2** is nearly done: the week planner and dark mode came in [v0.3.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.3.0), spaced reviews, focus tools, weekly goals and plaques in [v0.4.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.4.0), new crates, eight sets and about 1,000 items in [v0.5.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.5.0), and deeper stats with export in [v0.6.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.6.0). A round of polish for v1.0 comes next. Each stage ships in small releases, and installed apps update themselves. Stages 1 and 2 never need a server; stage 3 adds an optional one for sync and friends, and the app keeps working fully offline.
 
 ## Built to run all day
 
@@ -209,16 +211,16 @@ Headstart sits in your menu bar or tray from morning to night, so it is built to
 - **Small:** a 3 to 5 MB installer (the Linux AppImage bundles its own libraries), using the system's own web view instead of a bundled browser.
 - **Quiet:** the timer runs natively, checks less often when no timer runs, and the tray only redraws when the ring moves a visible step. A hidden window updates every 15 seconds instead of every second, and the tray panel and nudge card are only created the first time they are needed.
 - **Still when unseen:** every animation pauses while the window is hidden or has been in the background for a minute, and reduced motion turns them off.
-- **Private:** everything is stored locally in an append-only event log (SQLite). Nothing leaves your computer, unless you turn on Apple Calendar sync, which puts your sessions in your own calendar. Calendar links are only read, and what they hold stays on your computer. The distraction guard only asks which app is in front, and the apps you guard are kept on this computer, never in the log.
+- **Private:** everything is stored locally in an append-only event log (SQLite). Nothing leaves your computer, unless you turn on Apple Calendar sync, which puts your sessions in your own calendar, or export your stats to a folder you pick. Calendar links are only read, and what they hold stays on your computer. The distraction guard only asks which app is in front, and the apps you guard are kept on this computer, never in the log.
 
 ## Install
 
 Download the installer for your system from the latest [release](https://github.com/ChonkieMonkie/headstart/releases).
 
-The builds are not code signed yet, so the operating system warns the first time:
+The builds are not signed by Apple or Microsoft, so the operating system warns the first time:
 
 - **Windows:** SmartScreen says "Windows protected your PC". Click **More info → Run anyway**.
-- **macOS:** right-click (or Control-click) **Headstart** in Applications and choose **Open**, then **Open** again. If macOS says the app is damaged, run `xattr -cr /Applications/Headstart.app` in Terminal once. If you turn on Apple Calendar sync, macOS asks once whether Headstart may use your calendars. Do Not Disturb during sessions needs two Shortcuts you make once; Settings shows how.
+- **macOS:** right-click (or Control-click) **Headstart** in Applications and choose **Open**, then **Open** again. If macOS says the app is damaged, run `xattr -cr /Applications/Headstart.app` in Terminal once. On newer macOS versions, open **System Settings → Privacy & Security** after the first try and click **Open Anyway**. If you turn on Apple Calendar sync, macOS asks once whether Headstart may use your calendars, and remembers it across updates. Do Not Disturb during sessions needs two Shortcuts you make once; Settings shows how.
 - **Linux:** use the `.deb` (Debian, Ubuntu), the `.rpm` (Fedora) or the `.AppImage` (any distro: `chmod +x` it first). On GNOME, the tray icon needs the *AppIndicator and KStatusNotifierItem Support* extension. The distraction guard works on X11; on Wayland, apps cannot see which window is in front, so it is off there.
 
 After that, updates install from inside the app.
@@ -249,7 +251,8 @@ apps/desktop/         Tauri 2 app: SvelteKit UI in src/, Rust shell in src-tauri
                       (tray, focus layouts, notifications, global shortcut, calendar links,
                       Apple Calendar through EventKit, the distraction guard and Do Not Disturb)
 packages/core/        domain logic in pure TypeScript: event log, timer, XP, crates, pity,
-                      the week planner, spaced reviews, weekly goals, plaques and a small .ics reader
+                      the week planner, spaced reviews, weekly goals, plaques, stats, exports
+                      and a small .ics reader
 packages/content/     items (with how each is drawn, the bulk of them in themed packs), sets, crate
                       odds, reward rules, ranks and plaques as JSON, validated at startup
 packages/ui/          design tokens, fonts, the mascot renderer with every item's drawing, the set
@@ -261,8 +264,8 @@ scripts/              repository tooling, such as the licence check
 ### Releasing
 
 1. Bump `version` in `apps/desktop/package.json` (the app reads it from there), in `apps/desktop/src-tauri/Cargo.toml` and in the `headstart` entry of `Cargo.lock`.
-2. Commit, then tag and push: `git tag v0.5.0 && git push --tags`.
-3. The Release workflow builds every installer and creates a **draft** release.
+2. Commit, then tag and push: `git tag v0.6.0 && git push --tags`.
+3. The Release workflow builds every installer and creates a **draft** release. The macOS builds are signed with the project's own certificate from the `MACOS_CERTIFICATE` and `MACOS_CERTIFICATE_PASSWORD` repository secrets, so macOS keeps permissions such as calendar access across updates. The workflow stops if a Mac build comes out unsigned.
 4. Test the draft, then publish it. Installed apps pick up the update on their next start.
 
 Update files are signed with the key in the `TAURI_SIGNING_PRIVATE_KEY` repository secret. The matching public key is in `apps/desktop/src-tauri/tauri.conf.json`. Never commit the private key.

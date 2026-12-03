@@ -97,6 +97,8 @@ export interface Course {
   /** Local date of the exam, "YYYY-MM-DD". */
   examDate: string | null;
   archived: boolean;
+  /** When it was archived, or null. Logs before v0.6.0 have the time of the event. */
+  archivedAt: number | null;
   createdAt: number;
 }
 
@@ -458,6 +460,7 @@ function applyOne(state: ProgressState, envelope: EventEnvelope, ctx: CoreContex
         color: currentCourseColor(event.color),
         examDate: event.examDate ?? null,
         archived: false,
+        archivedAt: null,
         createdAt: at,
       });
       return;
@@ -473,7 +476,18 @@ function applyOne(state: ProgressState, envelope: EventEnvelope, ctx: CoreContex
     }
     case "course.archived": {
       const course = state.courses.get(event.courseId);
-      if (course) course.archived = true;
+      if (course && !course.archived) {
+        course.archived = true;
+        course.archivedAt = at;
+      }
+      return;
+    }
+    case "course.restored": {
+      const course = state.courses.get(event.courseId);
+      if (course) {
+        course.archived = false;
+        course.archivedAt = null;
+      }
       return;
     }
     case "task.created": {

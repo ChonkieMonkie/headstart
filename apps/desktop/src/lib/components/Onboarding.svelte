@@ -23,7 +23,18 @@
 -->
 <script lang="ts">
   import { items, MASCOTS, type MascotId } from "@headstart/content";
-  import { COURSE_COLORS, createCourse, createTask, localDayKey, type Theme, updateCourse, updateTask } from "@headstart/core";
+  import {
+    addDays,
+    COURSE_COLORS,
+    createCourse,
+    createTask,
+    DEFAULT_SETTINGS,
+    localDayKey,
+    termStart,
+    type Theme,
+    updateCourse,
+    updateTask,
+  } from "@headstart/core";
   import { lookFor, Logo, Mascot, MASCOT_NAMES, MASCOT_SPECIES, MASCOT_TINTS } from "@headstart/ui";
   import { tick } from "svelte";
   import { testNotification } from "$lib/shell.ts";
@@ -32,13 +43,14 @@
 
   let { study, onDone }: { study: Study; onDone: () => void } = $props();
 
-  type Step = "welcome" | "theme" | "buddy" | "course" | "task" | "notifications" | "ready";
+  type Step = "welcome" | "theme" | "buddy" | "course" | "task" | "term" | "notifications" | "ready";
   const STEPS: { id: Step; name: string }[] = [
     { id: "welcome", name: "Welcome" },
     { id: "theme", name: "Light or dark" },
     { id: "buddy", name: "Study buddy" },
     { id: "course", name: "First course" },
     { id: "task", name: "First task" },
+    { id: "term", name: "Term" },
     { id: "notifications", name: "Notifications" },
     { id: "ready", name: "Ready" },
   ];
@@ -67,6 +79,24 @@
   let taskTitle = $state("");
   let firstTodo = $state("");
   let taskId = $state<string | null>(null);
+  // The term step: when this term started and when the next one starts. Only
+  // the month and day are kept, as the same days every year.
+  const today = localDayKey(Date.now());
+  const thisStart = termStart(DEFAULT_SETTINGS.termStarts, today);
+  let termFrom = $state(thisStart);
+  let termNext = $state(
+    [...DEFAULT_SETTINGS.termStarts]
+      .map((md) => `${thisStart.slice(0, 4)}-${md}`)
+      .map((day) => (day <= thisStart ? `${Number(day.slice(0, 4)) + 1}${day.slice(4)}` : day))
+      .sort()[0] ?? addDays(thisStart, 140),
+  );
+
+  async function saveTerm(): Promise<void> {
+    const starts = [...new Set([termFrom.slice(5), termNext.slice(5)].filter(Boolean))];
+    error = await study.saveSettings({ termStarts: starts, termStartsSet: true });
+    if (!error) await go("notifications");
+  }
+
   /** What the notifications step says after the button, or null before it is pressed. */
   let notifyNote = $state<string | null>(null);
 
@@ -149,7 +179,7 @@
           return;
         }
       }
-      await go("notifications");
+      await go("term");
       return;
     }
     const id = study.newId();
@@ -161,7 +191,7 @@
       return;
     }
     taskId = id;
-    await go("notifications");
+    await go("term");
   }
 
   /**
@@ -275,7 +305,7 @@
         <div class="actions wide">
           <button type="submit" class="primary">{courseId ? "Continue" : "Add course"}</button>
           {#if !courseId}
-            <button type="button" class="ghost" onclick={() => go("notifications")}>Skip for now</button>
+            <button type="button" class="ghost" onclick={() => go("term")}>Skip for now</button>
           {/if}
         </div>
       </form>
@@ -304,9 +334,36 @@
         <div class="actions wide">
           <button type="submit" class="primary">{taskId ? "Continue" : "Add task"}</button>
           {#if !taskId}
-            <button type="button" class="ghost" onclick={() => go("notifications")}>Skip for now</button>
+            <button type="button" class="ghost" onclick={() => go("term")}>Skip for now</button>
           {/if}
         </div>
+      </form>
+    {:else if step === "term"}
+      <h1 id="onboarding-h" tabindex="-1" bind:this={heading}>Your term</h1>
+      <p class="lead">
+        Stats shows "this term" from the day it started. Headstart keeps the days and uses them every year.
+      </p>
+      <form
+        class="form"
+        onsubmit={(e) => {
+          e.preventDefault();
+          saveTerm();
+        }}
+      >
+        <div class="field">
+          <span>This term started</span>
+          <DatePicker bind:value={termFrom} label="This term started" />
+        </div>
+        <div class="field">
+          <span>The next term starts</span>
+          <DatePicker bind:value={termNext} label="The next term starts" min={termFrom} />
+        </div>
+        {#if error}<p class="error wide" role="alert">{error}</p>{/if}
+        <div class="actions wide">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" class="ghost" onclick={() => go("notifications")}>Set it later</button>
+        </div>
+        <p class="hint wide">Until you set it, terms start on 25 August and 15 January. You can change it in Settings.</p>
       </form>
     {:else if step === "notifications"}
       <h1 id="onboarding-h" tabindex="-1" bind:this={heading}>Notifications</h1>
@@ -700,6 +757,12 @@
     color: var(--hs-ink-subtle);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--hs-ink-muted);
   }
 
   .error {

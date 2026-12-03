@@ -16,155 +16,437 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
-<!-- Basic stats: focus time, on-time starts, focus per course, and the weeks with their goal. -->
+<!--
+  Stats: one row of filters (a range and the courses), six tiles, focus over
+  time by course with its share as a donut, per course, work modes, per task,
+  three weekly trends and the weeks with the goal met. Everything comes from
+  statsFor in core, and so do both exports.
+-->
 <script lang="ts">
-  import { courseLabel } from "$lib/options.ts";
-  import { formatMinutes } from "@headstart/core";
+  import { daysUntil, formatMinutes, localDayKey, type StatsPreset, startOfDay } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
+  import DatePicker from "$lib/components/DatePicker.svelte";
   import YourWeeks from "$lib/components/YourWeeks.svelte";
+  import Donut from "$lib/components/stats/Donut.svelte";
+  import StackedBars from "$lib/components/stats/StackedBars.svelte";
+  import StatsPrint from "$lib/components/stats/StatsPrint.svelte";
+  import TrendLine from "$lib/components/stats/TrendLine.svelte";
   import { useApp } from "$lib/context.ts";
-  import { plural, shortDate, weekdayOf } from "$lib/format.ts";
+  import { examLabel, plural, shortDate, weekdayOf } from "$lib/format.ts";
+  import { MODE_COLORS, MODE_LABELS } from "$lib/modes.ts";
+  import { printPage, saveExport } from "$lib/shell.ts";
+  import { exportName } from "@headstart/core";
 
   const { study } = useApp();
-  const stats = $derived(study.stats(7));
-  const peak = $derived(Math.max(1, ...(stats?.days.map((d) => d.minutes) ?? [1])));
-  const coursePeak = $derived(Math.max(1, ...(stats?.byCourse.map((c) => c.minutes) ?? [1])));
 
-  let hovered = $state<number | null>(null);
+  const PRESETS: { id: StatsPreset; label: string }[] = [
+    { id: "week", label: "Week" },
+    { id: "month", label: "Month" },
+    { id: "term", label: "Term" },
+    { id: "all", label: "All" },
+    { id: "custom", label: "Custom…" },
+  ];
+
+  let preset = $state<StatsPreset>("term");
+  const today = $derived(localDayKey(study.now));
+  let customFrom = $state(localDayKey(Date.now() - 27 * 86_400_000));
+  let customTo = $state(localDayKey(Date.now()));
+  /** The courses picked, or null for all of them. */
+  let picked = $state<string[] | null>(null);
+  let grouping = $state<"day" | "week" | null>(null);
   let asTable = $state(false);
+  let showAllTasks = $state(false);
+  let sortBy = $state<"sessions" | "minutes" | "todos" | "last">("sessions");
 
-  const percent = (share: number | null) => (share === null ? "–" : `${Math.round(share * 100)}%`);
-  const dayDate = (day: string) => {
-    const [y, m, d] = day.split("-").map(Number);
-    return new Date(y ?? 0, (m ?? 1) - 1, d ?? 1).getTime();
+  const range = $derived.by(() => {
+    if (preset !== "custom") return study.rangeOf(preset);
+    const a = customFrom <= customTo ? customFrom : customTo;
+    const b = customFrom <= customTo ? customTo : customFrom;
+    const next = new Date(startOfDay(b));
+    next.setDate(next.getDate() + 1);
+    return { from: startOfDay(a), to: next.getTime() };
+  });
+  const filter = $derived({ ...range, courseIds: picked, ...(grouping ? { grouping } : {}) });
+  const report = $derived(study.statsFor(filter));
+
+  // Courses for the chips: active ones, then archived ones (finished courses count too).
+  const chipCourses = $derived([...study.courses, ...study.archivedCourses]);
+  function toggleCourse(id: string): void {
+    const now = picked ?? [];
+    const next = now.includes(id) ? now.filter((c) => c !== id) : [...now, id];
+    picked = next.length === 0 || next.length === chipCourses.length ? null : next;
+  }
+
+  const NONE = "var(--hs-ink-disabled)";
+  const colorOf = (id: string | null) => (id ? courseColor(study.course(id)?.color) : NONE);
+  const nameOf = (id: string | null) => {
+    const c = id ? study.course(id) : null;
+    return c ? c.code || c.name : "No course";
   };
+  const fullNameOf = (id: string | null) => {
+    const c = id ? study.course(id) : null;
+    return c ? (c.code ? `${c.code} · ${c.name}` : c.name) : "No course";
+  };
+  const taskTitle = (id: string) => study.task(id)?.title ?? "A deleted task";
+  const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)}%`);
+  const examLabelOf = (exam: string | null) =>
+    exam ? (daysUntil(exam, study.now) < 0 ? "Passed" : shortDate(startOfDay(exam))) : "–";
+
+  const rangeLabel = $derived(
+    report ? `${shortDate(report.from)} to ${shortDate(report.to - 1)}` : "",
+  );
+  const coursesLabel = $derived(picked === null ? "all courses" : picked.map((id) => nameOf(id)).join(", "));
+
+  /** Every n-th column gets a label, so at most about 12 show. */
+  const every = $derived(Math.max(1, Math.ceil((report?.buckets.length ?? 1) / 12)));
+  function labelOf(key: string, i: number): string {
+    if (!report) return "";
+    const ms = startOfDay(key);
+    const last = i === report.buckets.length - 1;
+    if (i >= 0 && !last && i % every !== 0) return "";
+    if (report.grouping === "week") {
+      if (i < 0) return `Week of ${shortDate(ms)}`;
+      return last && key <= today && today < localDayKey(ms + 7 * 86_400_000) ? "This wk" : `W${weekNumber(key)}`;
+    }
+    if (i < 0) return shortDate(ms);
+    if (key === today) return "Today";
+    return report.buckets.length <= 7 ? weekdayOf(key) : shortDate(ms);
+  }
+  function weekNumber(monday: string): number {
+    const thursday = new Date(`${monday}T12:00:00Z`);
+    thursday.setUTCDate(thursday.getUTCDate() + 3);
+    const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1);
+    return Math.floor((thursday.getTime() - yearStart) / (7 * 86_400_000)) + 1;
+  }
+
+  const tiles = $derived(
+    report
+      ? [
+          { title: "Focus time", value: formatMinutes(report.focusMinutes), note: plural(report.sessions, "session") },
+          {
+            title: "On-time starts",
+            value: pct(report.onTimeRate),
+            note: report.plannedStarts === 0 ? "Plan a session to start counting" : `${report.onTimeStarts} of ${plural(report.plannedStarts, "planned start")}`,
+          },
+          {
+            title: "Focus rating",
+            value: report.averageRating === null ? "–" : `${report.averageRating.toFixed(1)} / 5`,
+            note: report.ratedSessions === 0 ? "Rate a session when it ends" : `Average of ${plural(report.ratedSessions, "rated session")}`,
+          },
+          {
+            title: "Remembered",
+            value: pct(report.rememberedRate),
+            note: report.reviews === 0 ? "Review your notes to count" : `of ${plural(report.reviews, "review")}`,
+          },
+          {
+            title: "Weeks met",
+            value: `${report.weeksMet} of ${report.weeksCounted}`,
+            note: `Your goal: ${plural(report.goalDays, "study day")}`,
+          },
+          {
+            title: "Distraction-free",
+            value: pct(report.distractionFreeRate),
+            note: report.averageNudges === null ? "Of sessions of 10 minutes or more" : `${report.averageNudges.toFixed(1)} nudges per session`,
+          },
+        ]
+      : [],
+  );
+
+  const coursePeak = $derived(Math.max(1, ...(report?.byCourse.map((c) => c.minutes) ?? [1])));
+  const sortedTasks = $derived.by(() => {
+    const list = [...(report?.tasks ?? [])];
+    const key = {
+      sessions: (t: (typeof list)[number]) => t.sessions,
+      minutes: (t: (typeof list)[number]) => t.minutes,
+      todos: (t: (typeof list)[number]) => t.todosDone,
+      last: (t: (typeof list)[number]) => t.lastStudied,
+    }[sortBy];
+    return list.sort((a, b) => key(b) - key(a));
+  });
+  const shownTasks = $derived(showAllTasks ? sortedTasks : sortedTasks.slice(0, 5));
+
+  // Export
+  let menuOpen = $state(false);
+  let csvOpen = $state(false);
+  let includeNotes = $state(false);
+  let exportNote = $state<string | null>(null);
+
+  async function saveCsv(): Promise<void> {
+    exportNote = null;
+    try {
+      const folder = await saveExport(exportName(filter), study.exportCsv(filter, includeNotes));
+      if (folder) exportNote = `Saved five CSV files in ${folder.split("/").pop() ?? folder}.`;
+      csvOpen = false;
+      menuOpen = false;
+    } catch (error) {
+      exportNote = `Could not save the files: ${String(error)}`;
+    }
+  }
+
+  async function savePdf(): Promise<void> {
+    menuOpen = false;
+    exportNote = null;
+    try {
+      await printPage();
+    } catch (error) {
+      exportNote = `Could not open printing: ${String(error)}`;
+    }
+  }
 </script>
 
-<header class="top">
-  <h1>Stats</h1>
-  <p class="lead">Everything here is counted from your own sessions, on this computer.</p>
-</header>
+<svelte:window
+  onclick={(e) => {
+    if (menuOpen && !(e.target as HTMLElement).closest(".export")) menuOpen = false;
+  }}
+  onkeydown={(e) => {
+    if (e.key === "Escape") menuOpen = false;
+  }}
+/>
 
-{#if stats}
+<header class="top">
+  <div>
+    <h1>Stats</h1>
+    <p class="lead">Everything here is counted from your own sessions, on this computer.</p>
+  </div>
+  <div class="export">
+    <button type="button" class="secondary" aria-expanded={menuOpen} aria-haspopup="menu" onclick={() => ((menuOpen = !menuOpen), (csvOpen = false))}>
+      Export
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+    </button>
+    {#if menuOpen}
+      <div class="menu" role="menu" aria-label="Export">
+        {#if csvOpen}
+          <div class="csv">
+            <strong>CSV for a spreadsheet</strong>
+            <span>Five files in a new folder: sessions, reviews, tasks, weeks and a summary, for {rangeLabel}.</span>
+            <label class="check"><input type="checkbox" bind:checked={includeNotes} /> Include my notes (recall notes and reflections)</label>
+            <div class="row-buttons">
+              <button type="button" class="primary" onclick={saveCsv}>Save CSV files</button>
+              <button type="button" class="link" onclick={() => (csvOpen = false)}>Back</button>
+            </div>
+          </div>
+        {:else}
+          <button type="button" role="menuitem" onclick={() => (csvOpen = true)}>
+            CSV for a spreadsheet<span>Five files: sessions, reviews, tasks, weeks and a summary</span>
+          </button>
+          <button type="button" role="menuitem" onclick={savePdf}>
+            PDF summary<span>This page on two printable pages; pick Save as PDF</span>
+          </button>
+        {/if}
+      </div>
+    {/if}
+  </div>
+</header>
+{#if exportNote}<p class="export-note" role="status">{exportNote}</p>{/if}
+
+<div class="filters">
+  <div class="segments" role="group" aria-label="Range">
+    {#each PRESETS as p (p.id)}
+      <button type="button" aria-pressed={preset === p.id} onclick={() => ((preset = p.id), (grouping = null))}>{p.label}</button>
+    {/each}
+  </div>
+  <span class="range">{rangeLabel}</span>
+  {#if chipCourses.length > 0}
+    <span class="divider" aria-hidden="true"></span>
+    <div class="chips" role="group" aria-label="Courses">
+      <button type="button" class="chip" aria-pressed={picked === null} onclick={() => (picked = null)}>All courses</button>
+      {#each chipCourses as c (c.id)}
+        <button type="button" class="chip" aria-pressed={picked?.includes(c.id) ?? false} onclick={() => toggleCourse(c.id)}>
+          <span class="dot" style:background={courseColor(c.color)} aria-hidden="true"></span>{c.code || c.name}
+        </button>
+      {/each}
+    </div>
+  {/if}
+</div>
+{#if preset === "custom"}
+  <div class="custom">
+    <div class="field"><span>From</span><DatePicker bind:value={customFrom} label="From" /></div>
+    <div class="field"><span>To</span><DatePicker bind:value={customTo} label="To" /></div>
+  </div>
+{/if}
+
+{#if report}
   <section class="tiles" aria-label="Totals">
-    <div class="tile">
-      <p class="label">Focus time</p>
-      <p class="value">{formatMinutes(stats.totalMinutes)}</p>
-      <p class="note">{plural(stats.sessions, "session")} in total</p>
+    {#each tiles as t (t.title)}
+      <div class="tile"><p class="label">{t.title}</p><p class="value">{t.value}</p><p class="note">{t.note}</p></div>
+    {/each}
+  </section>
+
+  <section class="card" aria-labelledby="time-h">
+    <div class="card-head">
+      <div>
+        <h2 id="time-h">Focus over time</h2>
+        <p class="sub">Hours of focus per {report.grouping}, by course, and how the time splits between courses</p>
+      </div>
+      <div class="head-buttons">
+        <div class="segments small" role="group" aria-label="Group by">
+          <button type="button" aria-pressed={report.grouping === "day"} onclick={() => (grouping = "day")}>Per day</button>
+          <button type="button" aria-pressed={report.grouping === "week"} onclick={() => (grouping = "week")}>Per week</button>
+        </div>
+        <button type="button" class="secondary" aria-pressed={asTable} onclick={() => (asTable = !asTable)}>{asTable ? "Show chart" : "Show as table"}</button>
+      </div>
     </div>
-    <div class="tile">
-      <p class="label">On-time starts</p>
-      <p class="value">{percent(stats.onTimeRate)}</p>
-      <p class="note">
-        {stats.plannedStarts === 0
-          ? "Plan a session to start counting"
-          : `${stats.onTimeStarts} of ${plural(stats.plannedStarts, "planned start")}`}
-      </p>
-    </div>
-    <div class="tile">
-      <p class="label">On-time streak</p>
-      <p class="value">{stats.onTimeStreak}</p>
-      <p class="note">Best: {stats.bestOnTimeStreak}</p>
-    </div>
-    <div class="tile">
-      <p class="label">Distraction-free</p>
-      <p class="value">{percent(stats.distractionFreeRate)}</p>
-      <p class="note">
-        {stats.averageDistractions === null
-          ? "Of sessions of 10 minutes or more"
-          : `${stats.averageDistractions.toFixed(1)} distractions per session`}
-      </p>
-    </div>
-    <div class="tile">
-      <p class="label">Focus rating</p>
-      <p class="value">{stats.averageRating === null ? "–" : `${stats.averageRating.toFixed(1)} / 5`}</p>
-      <p class="note">Average of the sessions you rated</p>
+    <div class="time">
+      <div class="bars">
+        {#if asTable}
+          <table>
+            <thead><tr><th scope="col">{report.grouping === "day" ? "Day" : "Week"}</th>{#each report.byCourse as c (c.courseId ?? "none")}<th scope="col" class="r">{nameOf(c.courseId)}</th>{/each}<th scope="col" class="r">Total</th></tr></thead>
+            <tbody>
+              {#each report.buckets as b (b.key)}
+                <tr><td>{labelOf(b.key, -1)}</td>{#each b.byCourse as s (s.courseId ?? "none")}<td class="r">{formatMinutes(s.minutes)}</td>{/each}<td class="r"><b>{formatMinutes(b.minutes)}</b></td></tr>
+              {/each}
+            </tbody>
+          </table>
+        {:else}
+          <StackedBars buckets={report.buckets} {colorOf} {nameOf} {labelOf} />
+        {/if}
+        <div class="legend">
+          {#each report.byCourse as c (c.courseId ?? "none")}<span><span class="dot" style:background={colorOf(c.courseId)} aria-hidden="true"></span>{fullNameOf(c.courseId)}</span>{/each}
+        </div>
+      </div>
+      <div class="share">
+        <p class="share-h">Share of focus time</p>
+        <Donut
+          size={170}
+          total={formatMinutes(report.focusMinutes)}
+          slices={report.byCourse.map((c) => ({ key: c.courseId ?? "none", label: nameOf(c.courseId), minutes: c.minutes, color: colorOf(c.courseId) }))}
+        />
+        <ul class="shares">
+          {#each report.byCourse as c (c.courseId ?? "none")}
+            <li>
+              <span class="dot" style:background={colorOf(c.courseId)} aria-hidden="true"></span>
+              <strong>{nameOf(c.courseId)}</strong>
+              <span class="muted"><b>{pct(report.focusMinutes ? c.minutes / report.focusMinutes : null)}</b> · {formatMinutes(c.minutes)}</span>
+            </li>
+          {/each}
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section class="card" aria-labelledby="week-h">
-    <div class="card-head">
-      <div>
-        <h2 id="week-h">Focus, last 7 days</h2>
-        <p class="sub">Minutes of focus per day</p>
-      </div>
-      <button type="button" class="toggle" aria-pressed={asTable} onclick={() => (asTable = !asTable)}>
-        {asTable ? "Show chart" : "Show as table"}
-      </button>
-    </div>
+  <div class="two">
+    <section class="card" aria-labelledby="course-h">
+      <h2 id="course-h">Per course</h2>
+      {#if report.byCourse.length === 0}
+        <p class="sub">Finish a session in this range to see it here.</p>
+      {:else}
+        <ul class="per-course">
+          {#each report.byCourse as c (c.courseId ?? "none")}
+            <li>
+              <span class="name"><strong>{nameOf(c.courseId)}</strong>{#if c.courseId}<small>{study.course(c.courseId)?.name}</small>{/if}</span>
+              <span class="track"><span class="fill" style:width="{(c.minutes / coursePeak) * 100}%" style:background={colorOf(c.courseId)}></span></span>
+              <span class="time-v">{formatMinutes(c.minutes)}</span>
+              <span class="sub-line">
+                {plural(c.sessions, "session")}{c.reviews ? ` · ${pct(c.remembered / c.reviews)} remembered` : ""}{c.examDate ? ` · ${examLabel(daysUntil(c.examDate, study.now))}` : ""}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+    <section class="card" aria-labelledby="mode-h">
+      <h2 id="mode-h">How you studied</h2>
+      <p class="sub">Work modes, share of focus time</p>
+      {#if report.focusMinutes > 0}
+        <div class="modebar" role="img" aria-label="Work modes: {report.modes.map((m) => `${m.mode ? MODE_LABELS[m.mode].name : 'Not picked'} ${pct(m.minutes / report.focusMinutes)}`).join(', ')}">
+          {#each report.modes as m (m.mode ?? "none")}<span style:flex-grow={m.minutes} style:background={MODE_COLORS[m.mode ?? "none"]}></span>{/each}
+        </div>
+        <ul class="modes">
+          {#each report.modes as m (m.mode ?? "none")}
+            <li><span class="dot" style:background={MODE_COLORS[m.mode ?? "none"]} aria-hidden="true"></span><span class="grow">{m.mode ? MODE_LABELS[m.mode].name : "Not picked"}</span><strong>{pct(m.minutes / report.focusMinutes)}</strong></li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  </div>
 
-    {#if asTable}
+  <section class="card" aria-labelledby="task-h">
+    <div class="card-head">
+      <h2 id="task-h">Per task</h2>
+      {#if report.tasks.length > 0}<span class="sub">Click a column to sort · {shownTasks.length} of {plural(report.tasks.length, "task")}</span>{/if}
+    </div>
+    {#if report.tasks.length === 0}
+      <p class="sub">Sessions on a task show up here.</p>
+    {:else}
       <table>
-        <thead><tr><th scope="col">Day</th><th scope="col">Focus</th><th scope="col">Sessions</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Course</th>
+            {#each [["sessions", "Sessions"], ["minutes", "Focus time"], ["todos", "To-dos done"], ["last", "Last studied"]] as [key, title] (key)}
+              <th scope="col" class="r" aria-sort={sortBy === key ? "descending" : "none"}>
+                <button type="button" class="sort" onclick={() => (sortBy = key as typeof sortBy)}>{title}{#if sortBy === key}<span aria-hidden="true"> ↓</span>{/if}</button>
+              </th>
+            {/each}
+          </tr>
+        </thead>
         <tbody>
-          {#each stats.days as day (day.day)}
-            <tr><td>{shortDate(dayDate(day.day))}</td><td>{formatMinutes(day.minutes)}</td><td>{day.sessions}</td></tr>
+          {#each shownTasks as t (t.taskId)}
+            <tr>
+              <td><strong>{taskTitle(t.taskId)}</strong></td>
+              <td><span class="dot" style:background={colorOf(t.courseId)} aria-hidden="true"></span>{nameOf(t.courseId)}</td>
+              <td class="r">{t.sessions}</td>
+              <td class="r">{formatMinutes(t.minutes)}</td>
+              <td class="r">{t.todosDone} of {t.todosTotal}</td>
+              <td class="r">{shortDate(t.lastStudied)}</td>
+            </tr>
           {/each}
         </tbody>
       </table>
-    {:else}
-      <div class="columns" role="group" aria-label="Focus per day, last 7 days">
-        {#each stats.days as day, i (day.day)}
-          {@const isToday = i === stats.days.length - 1}
-          <button
-            type="button"
-            class="slot"
-            aria-label="{shortDate(dayDate(day.day))}: {formatMinutes(day.minutes)}, {plural(day.sessions, 'session')}"
-            onpointerenter={() => (hovered = i)}
-            onpointerleave={() => (hovered = null)}
-            onfocus={() => (hovered = i)}
-            onblur={() => (hovered = null)}
-          >
-            {#if hovered === i}
-              <div class="tooltip" role="presentation">
-                <strong>{shortDate(dayDate(day.day))}</strong>
-                <span>{formatMinutes(day.minutes)} · {plural(day.sessions, "session")}</span>
-              </div>
-            {/if}
-            {#if isToday || (day.minutes === peak && day.minutes > 0)}
-              <span class="cap">{formatMinutes(day.minutes)}</span>
-            {/if}
-            <div class="column" class:today={isToday} style:height="{(day.minutes / peak) * 100}%"></div>
-            <span class="day" class:today={isToday}>{isToday ? "Today" : weekdayOf(day.day)}</span>
-          </button>
-        {/each}
-      </div>
+      {#if report.tasks.length > 5}
+        <div><button type="button" class="link" onclick={() => (showAllTasks = !showAllTasks)}>{showAllTasks ? "Show the top 5" : `Show all ${report.tasks.length} tasks`}</button></div>
+      {/if}
     {/if}
   </section>
 
-  <section class="card" aria-labelledby="course-h">
-    <h2 id="course-h">Focus per course</h2>
-    {#if stats.byCourse.length === 0}
-      <p class="sub">Finish a session on a course to see it here.</p>
-    {:else}
-      <ul class="bars">
-        {#each stats.byCourse as row (row.courseId ?? "none")}
-          {@const course = study.course(row.courseId)}
-          <li>
-            <span class="bar-name">
-              <span class="dot" style:background={courseColor(course?.color)} aria-hidden="true"></span>
-              {course ? courseLabel(course) : "No course"}
-            </span>
-            <span class="bar-track">
-              <span
-                class="bar"
-                style:width="{(row.minutes / coursePeak) * 100}%"
-                style:background={courseColor(course?.color)}
-              ></span>
-              <span class="bar-value">{formatMinutes(row.minutes)}</span>
-            </span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
+  <div class="three">
+    <section class="card" aria-labelledby="ot-h">
+      <h2 id="ot-h" class="small-h">On-time starts</h2>
+      <p class="sub">Share of planned sessions started on time, per week</p>
+      <TrendLine values={report.trends.map((t) => t.onTimeRate)} min={0} max={1} color="var(--hs-accent)" format={pct} label="On-time starts per week" />
+    </section>
+    <section class="card" aria-labelledby="fr-h">
+      <h2 id="fr-h" class="small-h">Focus rating</h2>
+      <p class="sub">Average of the sessions you rated, per week</p>
+      <TrendLine values={report.trends.map((t) => t.averageRating)} min={1} max={5} color="#E8890C" format={(v) => v.toFixed(1)} label="Focus rating per week" />
+    </section>
+    <section class="card" aria-labelledby="rv-h">
+      <h2 id="rv-h" class="small-h">Reviews</h2>
+      <p class="sub">Notes remembered when reviewed, per week</p>
+      <TrendLine values={report.trends.map((t) => t.rememberedRate)} min={0} max={1} color="var(--hs-success)" format={pct} label="Reviews remembered per week" />
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="wm-h">
+    <div class="card-head">
+      <h2 id="wm-h">Weeks with your goal met</h2>
+      <span class="sub">{report.weeksMet} of {report.weeksCounted} · best run {plural(report.bestRun, "week")}</span>
+    </div>
+    <ul class="weeks">
+      {#each report.weeks as w (w.week)}
+        <li aria-label="Week {weekNumber(w.week)}: {w.result === 'met' ? 'met' : w.result === 'freeze' ? 'kept by a freeze' : w.result === 'now' ? `this week, ${w.studyDays} of ${w.goal} days so far` : 'missed'}">
+          <span class="wk {w.result}">
+            {#if w.result === "met"}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{/if}
+          </span>
+          <small>{w.result === "now" ? "Now" : `W${weekNumber(w.week)}`}</small>
+        </li>
+      {/each}
+    </ul>
+    <p class="sub">Green: met · outlined: missed · blue: kept by a freeze · dashed: this week</p>
   </section>
 
   <YourWeeks {study} />
+
+  <StatsPrint {report} {rangeLabel} {coursesLabel} {colorOf} {nameOf} {fullNameOf} {taskTitle} {labelOf} {examLabelOf} {tiles} />
 {/if}
 
 <style>
   .top {
-    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 18px;
   }
 
   h1 {
@@ -180,10 +462,198 @@
     color: var(--hs-ink-muted);
   }
 
+  .sub {
+    font-size: 14px;
+  }
+
+  .export {
+    position: relative;
+  }
+
+  .export > .secondary svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 5;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    border: 1px solid var(--hs-line);
+    border-radius: 16px;
+    background: var(--hs-surface);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.16);
+  }
+
+  .menu > button {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    font-weight: 800;
+    color: var(--hs-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .menu > button:hover,
+  .menu > button:focus-visible {
+    background: var(--hs-accent-soft);
+  }
+
+  .menu span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hs-ink-muted);
+  }
+
+  .csv {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .row-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .export-note {
+    margin: -8px 0 14px;
+    color: var(--hs-ink-muted);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 16px;
+  }
+
+  .segments {
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 13px;
+    background: var(--hs-line);
+  }
+
+  .segments button {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--hs-ink-muted);
+    cursor: pointer;
+  }
+
+  .segments button[aria-pressed="true"] {
+    background: var(--hs-surface);
+    color: var(--hs-ink);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+  }
+
+  .segments.small button {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .range {
+    font-weight: 700;
+    color: var(--hs-ink-muted);
+  }
+
+  .divider {
+    width: 1px;
+    height: 28px;
+    background: var(--hs-line);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--hs-line);
+    border-radius: 999px;
+    background: var(--hs-surface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--hs-ink);
+    cursor: pointer;
+  }
+
+  .chip[aria-pressed="true"] {
+    border-color: var(--hs-accent);
+    background: var(--hs-accent-soft);
+  }
+
+  .custom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: -4px 0 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--hs-ink-subtle);
+  }
+
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    vertical-align: baseline;
+  }
+
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
     margin-bottom: 18px;
   }
 
@@ -206,7 +676,8 @@
 
   .tile p.value {
     margin: 4px 0;
-    font-weight: 800;
+    font-family: var(--hs-font-display);
+    font-weight: 600;
     font-size: 1.6rem;
     font-variant-numeric: tabular-nums;
   }
@@ -235,6 +706,13 @@
     gap: 12px;
   }
 
+  .head-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
   h2 {
     margin: 0;
     font-family: var(--hs-font-display);
@@ -242,114 +720,190 @@
     font-size: 1.35rem;
   }
 
-  .toggle {
-    min-height: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--hs-line);
-    border-radius: 10px;
-    background: var(--hs-surface);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
+  .small-h {
+    font-size: 1.1rem;
   }
 
-  .columns {
+  .time {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-    height: 220px;
-    padding-top: 28px;
-    border-bottom: 1px solid var(--hs-line);
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 28px;
+    align-items: start;
   }
 
-  .slot {
-    position: relative;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: inherit;
-    cursor: default;
+  @media (max-width: 900px) {
+    .time {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .legend {
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    border-radius: 8px;
-    outline: none;
-  }
-
-  .slot:hover,
-  .slot:focus-visible {
-    background: var(--hs-ground);
-  }
-
-  .slot:focus-visible {
-    box-shadow: 0 0 0 3px var(--hs-accent);
-  }
-
-  .column {
-    width: 24px;
-    min-height: 0;
-    border-radius: 4px 4px 0 0;
-    background: var(--hs-chart);
-  }
-
-  .column.today {
-    background: var(--hs-accent);
-  }
-
-  .cap {
-    margin-bottom: 4px;
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--hs-ink-muted);
-    white-space: nowrap;
-  }
-
-  .day {
-    position: absolute;
-    bottom: -26px;
-    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
     font-weight: 700;
-    color: var(--hs-ink-subtle);
   }
 
-  .day.today {
-    color: var(--hs-ink);
+  .share {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-left: 24px;
+    border-left: 1px solid var(--hs-line);
+  }
+
+  .share-h {
+    align-self: flex-start;
+    margin: 0;
     font-weight: 800;
   }
 
-  .tooltip {
-    position: absolute;
-    bottom: calc(100% + 4px);
-    z-index: 1;
+  .shares {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
     display: flex;
     flex-direction: column;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: var(--hs-ink);
-    color: var(--hs-surface);
-    font-size: 13px;
-    white-space: nowrap;
-    pointer-events: none;
+    gap: 8px;
+    font-size: 14px;
   }
 
-  .card:has(.columns) {
-    padding-bottom: 44px;
+  .shares li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .muted {
+    color: var(--hs-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .muted b {
+    color: var(--hs-ink);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .two,
+    .three {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .per-course {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .per-course li {
+    display: grid;
+    grid-template-columns: minmax(110px, 160px) 1fr auto;
+    align-items: center;
+    gap: 4px 12px;
+  }
+
+  .per-course .name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .per-course small {
+    font-size: 13px;
+    color: var(--hs-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .track {
+    height: 14px;
+    border-radius: 7px;
+    background: var(--hs-ground);
+    overflow: hidden;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 7px;
+  }
+
+  .time-v {
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .sub-line {
+    grid-column: 2 / 4;
+    font-size: 13px;
+    color: var(--hs-ink-muted);
+  }
+
+  .modebar {
+    display: flex;
+    gap: 2px;
+    height: 18px;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .modebar span {
+    flex-basis: 0;
+  }
+
+  .modes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .modes li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .grow {
+    flex: 1;
   }
 
   table {
-    border-collapse: collapse;
     width: 100%;
-    max-width: 480px;
+    border-collapse: collapse;
   }
 
   th,
   td {
-    padding: 8px 10px;
+    padding: 9px 10px;
     border-bottom: 1px solid var(--hs-line);
     text-align: left;
+    font-size: 14px;
   }
 
   th {
@@ -357,54 +911,112 @@
     color: var(--hs-ink-subtle);
   }
 
-  .bars {
+  .r {
+    text-align: right;
+  }
+
+  .sort {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 800;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .weeks {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 10px;
   }
 
-  .bars li {
-    display: grid;
-    grid-template-columns: minmax(120px, 200px) 1fr;
+  .weeks li {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 5px;
   }
 
-  .bar-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .weeks small {
+    font-size: 12px;
     font-weight: 700;
-    overflow-wrap: anywhere;
+    color: var(--hs-ink-subtle);
   }
 
-  .bar-track {
+  .wk {
+    width: 48px;
+    height: 38px;
+    box-sizing: border-box;
+    border-radius: 12px;
     display: flex;
     align-items: center;
+    justify-content: center;
+  }
+
+  .wk svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .wk.met {
+    background: var(--hs-success);
+  }
+
+  .wk.missed {
+    border: 2px solid var(--hs-line);
+  }
+
+  .wk.freeze {
+    background: color-mix(in srgb, #2f7fd8 18%, var(--hs-surface));
+    border: 2px solid #7db3ea;
+  }
+
+  .wk.now {
+    border: 2px dashed var(--hs-accent);
+  }
+
+  .primary,
+  .secondary,
+  .link {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
-  }
-
-  .bar {
-    height: 18px;
-    min-width: 2px;
-    border-radius: 0 4px 4px 0;
-  }
-
-  .bar-value {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font: inherit;
     font-size: 14px;
     font-weight: 800;
-    color: var(--hs-ink-muted);
-    white-space: nowrap;
+    cursor: pointer;
   }
 
+  .primary {
+    border: 1px solid var(--hs-accent);
+    background: var(--hs-accent);
+    color: var(--hs-on-accent);
+  }
 
+  .secondary {
+    border: 1px solid var(--hs-line);
+    background: var(--hs-surface);
+    color: var(--hs-ink);
+  }
 
-
-
-
+  .link {
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--hs-accent-strong);
+  }
 
   button:focus-visible {
     outline: 3px solid var(--hs-accent);

@@ -137,6 +137,8 @@
   };
   const today = $derived(localDayKey(study.now));
   const plans = $derived(days.flatMap((day) => study.plansOn(day)));
+  // Slots left by sessions done at another time: a faint outline where they were.
+  const moved = $derived(days.flatMap((day) => study.movedSlots(day)));
   // Sessions done without a plan show where they happened, once they have ended.
   const logged = $derived.by(() => {
     const state = study.state;
@@ -147,7 +149,7 @@
   });
   // The grid starts at 06:00, or earlier when a session is planned before that.
   const startHour = $derived(
-    Math.min(6, ...plans.map((v) => new Date(v.plan.startAt).getHours()), ...logged.map((b) => new Date(b.start).getHours())),
+    Math.min(6, ...plans.map((v) => new Date(v.start).getHours()), ...logged.map((b) => new Date(b.start).getHours())),
   );
   const busy = $derived(calendars.between(dayStart(days[0] ?? today), dayStart(addDays(days[days.length - 1] ?? today, 1))));
 
@@ -262,6 +264,7 @@
       bind:this={grid}
       {days}
       {plans}
+      {moved}
       {logged}
       {busy}
       now={study.now}

@@ -20,6 +20,7 @@
 mod apple_calendar;
 mod calendar;
 mod dnd;
+mod export;
 mod focus;
 mod guard;
 mod panel;
@@ -66,6 +67,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -86,6 +88,8 @@ pub fn run() {
         .manage(LaunchStart(AtomicBool::new(launch_start)))
         .invoke_handler(tauri::generate_handler![
             calendar::fetch_calendar,
+            export::save_export,
+            export::print_page,
             apple_calendar::apple_calendar_status,
             apple_calendar::apple_calendar_request,
             apple_calendar::apple_calendar_list,

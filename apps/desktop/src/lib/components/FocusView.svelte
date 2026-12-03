@@ -65,6 +65,14 @@
   const fromList = $derived(
     course ? study.todosOf(course.id).filter((t) => !todos.some((own) => own.id === t.id)) : [],
   );
+  /** The task's next to-do when the session has none: shown with a checkbox, never as plain text. */
+  const nextTodo = $derived(task ? (fromList.find((t) => t.taskId === task.id && !t.done) ?? null) : null);
+  async function tickNext(): Promise<void> {
+    const sessionId = study.active?.sessionId;
+    if (!nextTodo || !sessionId) return;
+    todoError = await study.assignTodo(nextTodo.id, { sessionId });
+    if (!todoError) await study.toggleTodo({ ...nextTodo, sessionId });
+  }
   // The task a to-do belongs to, only when it is not the session's own task (that is the heading).
   const taskOf = (taskId: string | null) =>
     taskId && taskId !== task?.id ? (study.task(taskId)?.title ?? null) : null;
@@ -276,6 +284,15 @@
             {/each}
           </ul>
           <p class="reorder-live" aria-live="polite">{keys.message}</p>
+        {:else if nextTodo}
+          <ul class="todos">
+            <li class="todo-row">
+              <label>
+                <input type="checkbox" checked={false} onchange={tickNext} />
+                <span><span class="todo-text"><MathText text={nextTodo.text} /></span></span>
+              </label>
+            </li>
+          </ul>
         {:else if task?.nextStep}
           <p class="plain"><MathText text={task.nextStep} /></p>
         {/if}

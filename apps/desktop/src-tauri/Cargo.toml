@@ -16,7 +16,7 @@
 
 [package]
 name = "headstart"
-version = "0.5.0"
+version = "0.6.0"
 description = "Headstart: a study companion that helps you get started, stay focused and keep going"
 authors = ["Headstart contributors"]
 license = "GPL-3.0-or-later"
@@ -35,6 +35,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
 tauri-plugin-process = "2"
+# The save dialog for the Stats export, used from Rust only (no permission for the page).
+tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
 tauri-plugin-updater = "2"

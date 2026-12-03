@@ -32,7 +32,7 @@
 
 <script lang="ts">
   import { onMount } from "svelte";
-  import { type BlockView, groupBlocks, type LoggedBlock, type PlanStatus, type PlanView } from "@headstart/core";
+  import { type BlockView, groupBlocks, type LoggedBlock, type MovedSlot, type PlanStatus, type PlanView } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
   import type { BusyEvent } from "$lib/calendars.svelte.ts";
   import { clockTime, fromInputs } from "$lib/format.ts";
@@ -45,6 +45,7 @@
   let {
     days,
     plans,
+    moved = [],
     logged = [],
     busy,
     now,
@@ -61,6 +62,8 @@
     /** "YYYY-MM-DD" keys, in order. */
     days: string[];
     plans: PlanView[];
+    /** Plan slots whose session happened at another time, drawn as a faint outline. */
+    moved?: MovedSlot[];
     /** Sessions done without a plan, drawn where they happened. */
     logged?: LoggedBlock[];
     busy: BusyEvent[];
@@ -177,8 +180,8 @@
    */
   function rail(block: BlockView): { id: string; top: number; height: number; status: PlanStatus }[] {
     return block.views.map((v) => {
-      const top = ((v.plan.startAt - block.start) / MINUTE / 60) * hourPx;
-      const height = (v.plan.minutes / 60) * hourPx;
+      const top = ((v.start - block.start) / MINUTE / 60) * hourPx;
+      const height = ((v.end - v.start) / MINUTE / 60) * hourPx;
       // The block is drawn 2 px shorter than its time (a gap to the next one),
       // so 3 px in from the top and 3 px up from the bottom keeps each piece
       // centred, with room for the running piece's ring.
@@ -211,7 +214,8 @@
         items.push({ item: { kind: "logged", block }, start: block.start, end: block.end });
       }
       const allDay = busy.filter((e) => e.allDay && e.start < to && e.end > from);
-      return { day, cells: layout(items, day), allDay };
+      const left = moved.filter((m) => m.start >= from && m.start < to);
+      return { day, cells: layout(items, day), allDay, left };
     }),
   );
   const anyAllDay = $derived(columns.some((c) => c.allDay.length > 0));
@@ -371,6 +375,19 @@
             onpointerup={pointerUp}
             onpointercancel={cancel}
           >
+            {#each col.left as slot (slot.plan.id)}
+              {@const to = plans.find((v) => v.plan.id === slot.plan.id)?.start ?? null}
+              <div
+                class="moved-slot"
+                style:top="{yOf(col.day, slot.start)}px"
+                style:height="{Math.max(14, yOf(col.day, slot.end) - yOf(col.day, slot.start)) - 2}px"
+                style:--c={courseColor(slot.course?.color, "var(--hs-accent)")}
+                title="Planned {clockTime(slot.start)}{to !== null ? `, done ${fromDay(to) === col.day ? '' : 'on another day '}at ${clockTime(to)}` : ''}"
+                aria-hidden="true"
+              >
+                {#if yOf(col.day, slot.end) - yOf(col.day, slot.start) > 22}<span>Planned {clockTime(slot.start)}{to !== null ? ` · done ${clockTime(to)}` : ""}</span>{/if}
+              </div>
+            {/each}
             {#each col.cells as cell (cellKey(cell.item))}
               {@const style = `top: ${cell.top}px; height: ${cell.height - 2}px; left: calc(${(cell.lane / cell.lanes) * 100}% + 2px); width: calc(${100 / cell.lanes}% - 4px)`}
               {#if cell.item.kind === "busy"}
@@ -785,6 +802,25 @@
     font-size: 12px;
     font-weight: 800;
     justify-content: flex-end;
+  }
+
+  /* The slot a session left when it was done at another time: a faint outline (M14, option B). */
+  .moved-slot {
+    position: absolute;
+    z-index: 0;
+    left: 2px;
+    right: 2px;
+    box-sizing: border-box;
+    padding: 3px 7px;
+    border: 1.5px dashed color-mix(in srgb, var(--c) 55%, transparent);
+    border-radius: 8px;
+    color: var(--hs-ink-subtle);
+    font-size: 11.5px;
+    font-weight: 700;
+    pointer-events: none;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .block:focus-visible {

@@ -30,6 +30,24 @@ export const clockTime = (ms: number) => time.format(ms);
 /** "Tue 3 Nov" */
 export const shortDate = (ms: number) => dayMonth.format(ms);
 
+const weekdayDate = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "short",
+});
+
+/** "Today", "Tomorrow", or "Thursday 4 Dec", for a moment soon. */
+export function dayLabel(ms: number, now: number): string {
+  const a = new Date(ms);
+  const b = new Date(now);
+  a.setHours(12, 0, 0, 0);
+  b.setHours(12, 0, 0, 0);
+  const days = Math.round((a.getTime() - b.getTime()) / 86_400_000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  return weekdayDate.format(ms);
+}
+
 /** "Tue" for a "YYYY-MM-DD" day key. */
 export function weekdayOf(dayKey: string): string {
   const [y, m, d] = dayKey.split("-").map(Number);

@@ -38,15 +38,16 @@
   import PlaqueNews from "$lib/components/PlaqueNews.svelte";
   import WeekCard from "$lib/components/WeekCard.svelte";
   import WelcomeBack from "$lib/components/WelcomeBack.svelte";
+  import CalendarAccessCard from "$lib/components/CalendarAccessCard.svelte";
   import PlanForm from "$lib/components/PlanForm.svelte";
   import ReviewsCard from "$lib/components/ReviewsCard.svelte";
   import Select from "$lib/components/Select.svelte";
   import { taskGroups } from "$lib/options.ts";
   import { useApp } from "$lib/context.ts";
-  import { clockTime, examLabel, plural } from "$lib/format.ts";
+  import { clockTime, dayLabel, examLabel, plural } from "$lib/format.ts";
   import { lookaheadDue } from "$lib/lookahead.ts";
 
-  const { study } = useApp();
+  const { study, apple } = useApp();
   const shortcut = /Mac/.test(navigator.userAgent) ? "⌥⇧H" : "Alt+Shift+H";
   const MINUTE = 60_000;
 
@@ -71,6 +72,15 @@
   const nextCourse = $derived(next ? study.course(next.courseId) : null);
   const nextTask = $derived(next ? study.task(next.taskId) : null);
   const nextTodos = $derived(next ? study.todosForPlan(next.id) : []);
+  /** A plan more than 30 minutes away stays on its day; the buttons start a fresh session. */
+  const startable = $derived(study.upNextStartable);
+  const runningTask = $derived(study.active ? study.task(study.active.taskId) : null);
+  const runningCourse = $derived(study.active ? study.course(study.active.courseId) : null);
+  /** A fresh session for the plan's task (or course), leaving the plan on its day. */
+  const startFresh = (minutes?: number) =>
+    next?.taskId
+      ? study.startTask(next.taskId, minutes ? { minutes } : {})
+      : study.start(minutes ? { minutes } : {});
   const quickTaskId = $derived(quickTask.startsWith("task:") ? quickTask.slice(5) : "");
   /** The quick start: a task asks which to-dos to bring, no task just starts. */
   const quickStart = (minutes?: number) =>
@@ -212,6 +222,8 @@
   </section>
 {/if}
 
+<CalendarAccessCard {apple} />
+
 <WelcomeBack {study} />
 
 {#if !study.weeks?.welcomeBack}
@@ -226,8 +238,24 @@
   {#if study.look}
     <p class="bubble">{study.mascotLine}</p>
   {/if}
-  {#if next}
-    <p class="eyebrow">Next session · {clockTime(next.startAt)} to {clockTime(next.startAt + next.minutes * MINUTE)}</p>
+  {#if study.active}
+    <p class="eyebrow">Running now · since {clockTime(study.active.startedAt)}</p>
+    <h2 id="next-h">
+      {#if runningCourse}<span class="dot" style:background={courseColor(runningCourse.color)} aria-hidden="true"></span>{/if}
+      {runningTask?.title ?? runningCourse?.name ?? "Study session"}
+    </h2>
+    <div class="actions">
+      <button type="button" class="primary" onclick={() => study.setLayout(study.preferredLayout === "normal" ? "full" : study.preferredLayout)}>Back to the session</button>
+    </div>
+    {#if next}
+      <p class="meta later">
+        Then: {startable ? "" : `${dayLabel(next.startAt, study.now)} `}{clockTime(next.startAt)}, {nextTask?.title ?? nextCourse?.name ?? "study session"}
+      </p>
+    {/if}
+  {:else if next}
+    <p class="eyebrow">
+      Next session · {startable ? "" : `${dayLabel(next.startAt, study.now)} `}{clockTime(next.startAt)} to {clockTime(next.startAt + next.minutes * MINUTE)}
+    </p>
     <h2 id="next-h">
       {#if nextCourse}<span class="dot" style:background={courseColor(nextCourse.color)} aria-hidden="true"></span>{/if}
       {nextTask?.title ?? nextCourse?.name ?? "Study session"}
@@ -239,7 +267,7 @@
     </p>
     {#if nextTodos.length > 0}
       <div class="step">
-        <span>In this session</span>
+        <span>Planned for that session</span>
         <ul class="todos">
           {#each nextTodos as todo (todo.id)}<li><MathText text={todo.text} /></li>{/each}
         </ul>
@@ -254,16 +282,26 @@
       </p>
     {/if}
     <div class="actions">
-      <button type="button" class="primary" onclick={() => study.start({ planId: next.id })}>Start now</button>
-      <button
-        type="button"
-        class="secondary"
-        onclick={() => study.start({ planId: next.id, minutes: TIMER_PRESETS.justFive.focusMinutes })}
-      >
-        Just 5 minutes
-      </button>
-      <button type="button" class="secondary" onclick={() => move(next.id, next.startAt, 30)}>Move 30 min later</button>
+      {#if startable}
+        <button type="button" class="primary" onclick={() => study.start({ planId: next.id })}>Start now</button>
+        <button
+          type="button"
+          class="secondary"
+          onclick={() => study.start({ planId: next.id, minutes: TIMER_PRESETS.justFive.focusMinutes })}
+        >
+          Just 5 minutes
+        </button>
+        <button type="button" class="secondary" onclick={() => move(next.id, next.startAt, 30)}>Move 30 min later</button>
+      {:else}
+        <button type="button" class="primary" onclick={() => startFresh()}>Start a session now</button>
+        <button type="button" class="secondary" onclick={() => startFresh(TIMER_PRESETS.justFive.focusMinutes)}>
+          Just 5 minutes
+        </button>
+      {/if}
     </div>
+    {#if !startable}
+      <p class="meta later">The planned session stays on {dayLabel(next.startAt, study.now).toLowerCase() === "today" ? "its time" : "its day"}.</p>
+    {/if}
     {#if moveError}<p class="error" role="alert">{moveError}</p>{/if}
   {:else if study.courses.length > 0}
     <h2 id="next-h">Nothing planned right now</h2>

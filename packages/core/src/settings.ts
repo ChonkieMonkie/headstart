@@ -48,6 +48,13 @@ export interface Settings {
   studyDays: number;
   /** The planned rest day, 0 = Sunday … 6 = Saturday, or null for none. */
   restDay: number | null;
+  /**
+   * The days terms start, every year, as "MM-DD", in calendar order. Stats
+   * counts "this term" from the latest one. Since v0.6.0.
+   */
+  termStarts: string[];
+  /** The user chose the term starts (in the setup or Settings), rather than keeping the defaults. */
+  termStartsSet: boolean;
 }
 
 export const THEMES = ["system", "light", "dark"] as const;
@@ -68,7 +75,20 @@ export const DEFAULT_SETTINGS: Settings = {
   lookaheadOffered: false,
   studyDays: 5,
   restDay: 0,
+  termStarts: ["01-15", "08-25"],
+  termStartsSet: false,
 };
+
+/** At most this many term starts a year. */
+export const MAX_TERM_STARTS = 4;
+
+/** True for a real day of the year as "MM-DD" (29 February allowed). */
+export function isMonthDay(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{2}-\d{2}$/.test(value)) return false;
+  const [m = 0, d = 0] = value.split("-").map(Number);
+  const length = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  return length !== undefined && d >= 1 && d <= length;
+}
 
 /** Choices offered on the settings screen. */
 export const FOCUS_LENGTHS = [15, 20, 25, 30, 45, 50, 60, 90] as const;
@@ -90,6 +110,18 @@ export function checkSettings(changes: Partial<Settings>): string | null {
     return "Study days must be 1 to 7";
   }
   if (restDay !== undefined && restDay !== null && !isWeekday(restDay)) return "Pick a rest day";
+  const { termStarts } = changes;
+  if (termStarts !== undefined) {
+    if (
+      !Array.isArray(termStarts) ||
+      termStarts.length < 1 ||
+      termStarts.length > MAX_TERM_STARTS ||
+      !termStarts.every(isMonthDay) ||
+      new Set(termStarts).size !== termStarts.length
+    ) {
+      return `Pick 1 to ${MAX_TERM_STARTS} different term start days`;
+    }
+  }
   if (focusMinutes !== undefined && !(FOCUS_LENGTHS as readonly number[]).includes(focusMinutes)) {
     return "Pick one of the session lengths";
   }
@@ -115,6 +147,7 @@ export function checkSettings(changes: Partial<Settings>): string | null {
     "chime",
     "weeklyLookahead",
     "lookaheadOffered",
+    "termStartsSet",
   ] as const) {
     if (changes[key] !== undefined && typeof changes[key] !== "boolean")
       return "Unknown on/off setting";
@@ -129,6 +162,7 @@ export function mergeSettings(current: Settings, changes: Partial<Settings>): Se
   for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
     if (changes[key] !== undefined) (next as Record<string, unknown>)[key] = changes[key];
   }
+  next.termStarts = [...next.termStarts].sort();
   return next;
 }
 

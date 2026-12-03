@@ -117,6 +117,8 @@ export type StudyEvent =
       examDate?: string | null;
     }
   | { type: "course.archived"; courseId: string }
+  /** An archived course came back, with its tasks, to-dos and plans. Since v0.6.0. */
+  | { type: "course.restored"; courseId: string }
   | {
       type: "task.created";
       taskId: string;
