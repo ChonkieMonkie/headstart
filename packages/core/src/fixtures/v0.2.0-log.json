@@ -1,0 +1,3349 @@
+{
+  "note": "Written by Headstart v0.2.0's own core (git tag v0.2.0) with docs/internal/tools/v020-log/gen-log.ts. Do not edit.",
+  "events": [
+    {
+      "id": "01M45ABJR0FNB7450T9SFVP5FT",
+      "deviceId": "v020-mac",
+      "seq": 1,
+      "occurredAt": "2026-10-05T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "mascot.chosen",
+        "mascot": "maple"
+      }
+    },
+    {
+      "id": "01M45ABJR0FNB7450T9SFVP5FV",
+      "deviceId": "v020-mac",
+      "seq": 2,
+      "occurredAt": "2026-10-05T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "course.created",
+        "courseId": "c-alg",
+        "name": "Linear algebra",
+        "color": "#5B6CF0",
+        "code": "MA1041",
+        "examDate": "2026-12-18"
+      }
+    },
+    {
+      "id": "01M45ABJR0FNB7450T9SFVP5FW",
+      "deviceId": "v020-mac",
+      "seq": 3,
+      "occurredAt": "2026-10-05T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "course.created",
+        "courseId": "c-mech",
+        "name": "Mechanics",
+        "color": "#E07A5F"
+      }
+    },
+    {
+      "id": "01M45ABJR0FNB7450T9SFVP5FX",
+      "deviceId": "v020-mac",
+      "seq": 4,
+      "occurredAt": "2026-10-05T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "task.created",
+        "taskId": "t-eig",
+        "courseId": "c-alg",
+        "title": "Eigenvalues, chapter 5",
+        "nextStep": "Read 5.1 and the worked example"
+      }
+    },
+    {
+      "id": "01M45ABJR0FNB7450T9SFVP5FY",
+      "deviceId": "v020-mac",
+      "seq": 5,
+      "occurredAt": "2026-10-05T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "task.created",
+        "taskId": "t-old",
+        "courseId": "c-mech",
+        "title": "Old exam",
+        "nextStep": "Do question 1 without notes"
+      }
+    },
+    {
+      "id": "01M45ABJR0FNB7450T9SFVP5FZ",
+      "deviceId": "v020-mac",
+      "seq": 6,
+      "occurredAt": "2026-10-05T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "todo.created",
+        "todoId": "td-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig",
+        "text": "Redo problem 5.7 d"
+      }
+    },
+    {
+      "id": "01M45ABJR0FNB7450T9SFVP5G0",
+      "deviceId": "v020-mac",
+      "seq": 7,
+      "occurredAt": "2026-10-05T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "todo.created",
+        "todoId": "td-2",
+        "courseId": "c-alg",
+        "text": "Ask about 5.12 in class"
+      }
+    },
+    {
+      "id": "01M45ADDB0FEZA035VZ5SAYGE7",
+      "deviceId": "v020-mac",
+      "seq": 8,
+      "occurredAt": "2026-10-05T06:01:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-0-0",
+        "startAt": "2026-10-05T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M45DQXSFWW2PJZ61CYB5BHNV",
+      "deviceId": "v020-mac",
+      "seq": 9,
+      "occurredAt": "2026-10-05T06:59:10.255Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-1",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-05T07:00:00.000Z",
+        "planId": "p-0-0",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M45F5PMF1TZEYNMHHNZ118T4",
+      "deviceId": "v020-mac",
+      "seq": 10,
+      "occurredAt": "2026-10-05T07:24:10.255Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-1",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M45F7H7F4TQ7HBZYB4EBT9GS",
+      "deviceId": "v020-mac",
+      "seq": 11,
+      "occurredAt": "2026-10-05T07:25:10.255Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-1",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M45F7H7F4TQ7HBZYB4EBT9GT",
+      "deviceId": "v020-mac",
+      "seq": 12,
+      "occurredAt": "2026-10-05T07:25:10.255Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-1",
+        "focusRating": 1
+      }
+    },
+    {
+      "id": "01M45F9BTF545NGZ501REARS0M",
+      "deviceId": "v020-mac",
+      "seq": 13,
+      "occurredAt": "2026-10-05T07:26:10.255Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-0-1",
+        "startAt": "2026-10-05T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M45GHVFBB4VQG1ZGAPV88WKK",
+      "deviceId": "v020-mac",
+      "seq": 14,
+      "occurredAt": "2026-10-05T07:48:17.003Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-2",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-05T07:40:00.000Z",
+        "planId": "p-0-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M45HZMABQ0AZB77Z8R8TE9C9",
+      "deviceId": "v020-mac",
+      "seq": 15,
+      "occurredAt": "2026-10-05T08:13:17.003Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-2",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M45HZMABQ0AZB77Z8R8TE9CA",
+      "deviceId": "v020-mac",
+      "seq": 16,
+      "occurredAt": "2026-10-05T08:13:17.003Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-2",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M45J1EXBHEBZMCH5J9ZANJWM",
+      "deviceId": "v020-mac",
+      "seq": 17,
+      "occurredAt": "2026-10-05T08:14:17.003Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-0-2",
+        "startAt": "2026-10-05T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M45J6CJQ8C32RF18JK1A8C2Z",
+      "deviceId": "v020-mac",
+      "seq": 18,
+      "occurredAt": "2026-10-05T08:16:58.455Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-3",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-05T08:20:00.000Z",
+        "planId": "p-0-2",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M45KM5DQ83NWWKXR0BCFVWVP",
+      "deviceId": "v020-mac",
+      "seq": 19,
+      "occurredAt": "2026-10-05T08:41:58.455Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-3",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M45KP00QCY92VZZ4NX4REF0Z",
+      "deviceId": "v020-mac",
+      "seq": 20,
+      "occurredAt": "2026-10-05T08:42:58.455Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-3",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M45KP00QCY92VZZ4NX4REF10",
+      "deviceId": "v020-mac",
+      "seq": 21,
+      "occurredAt": "2026-10-05T08:42:58.455Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-3",
+        "focusRating": 3
+      }
+    },
+    {
+      "id": "01M45KP00QCY92VZZ4NX4REF11",
+      "deviceId": "v020-mac",
+      "seq": 22,
+      "occurredAt": "2026-10-05T08:42:58.455Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M45KM5DQ83NWWKXR0BCFVWVP",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "face.round-glasses",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M47WR9R01AKDPYGZATJCDE7K",
+      "deviceId": "v020-mac",
+      "seq": 23,
+      "occurredAt": "2026-10-06T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-1-0",
+        "startAt": "2026-10-06T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4805PFC1W51707YWFD2DEQ7",
+      "deviceId": "v020-mac",
+      "seq": 24,
+      "occurredAt": "2026-10-06T06:59:44.748Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-4",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-06T07:00:00.000Z",
+        "planId": "p-1-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M480B68C9M9Q5EPZQNRCHJ0D",
+      "deviceId": "v020-mac",
+      "seq": 25,
+      "occurredAt": "2026-10-06T07:02:44.748Z",
+      "schema": 1,
+      "event": {
+        "type": "session.abandoned",
+        "sessionId": "s-4"
+      }
+    },
+    {
+      "id": "01M480D0VCC175VZAJ4757NXT9",
+      "deviceId": "v020-mac",
+      "seq": 26,
+      "occurredAt": "2026-10-06T07:03:44.748Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-1-1",
+        "startAt": "2026-10-06T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M482RY9JY2GW64HPGX9Z621H",
+      "deviceId": "v020-mac",
+      "seq": 27,
+      "occurredAt": "2026-10-06T07:45:12.498Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-5",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-06T07:40:00.000Z",
+        "planId": "p-1-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4846Q4JCEXPJ562A96KPC4M",
+      "deviceId": "v020-mac",
+      "seq": 28,
+      "occurredAt": "2026-10-06T08:10:12.498Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-5",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4848HQJF2V21CMXBWDV2ESJ",
+      "deviceId": "v020-mac",
+      "seq": 29,
+      "occurredAt": "2026-10-06T08:11:12.498Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-5",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4848HQJF2V21CMXBWDV2ESK",
+      "deviceId": "v020-mac",
+      "seq": 30,
+      "occurredAt": "2026-10-06T08:11:12.498Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-5",
+        "focusRating": 3
+      }
+    },
+    {
+      "id": "01M484ACAJNEMN53VWWXHJR3X7",
+      "deviceId": "v020-mac",
+      "seq": 31,
+      "occurredAt": "2026-10-06T08:12:12.498Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-1-2",
+        "startAt": "2026-10-06T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M48506V6SWXKK39CBTTMQ57X",
+      "deviceId": "v020-mac",
+      "seq": 32,
+      "occurredAt": "2026-10-06T08:24:07.782Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-6",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-06T08:20:00.000Z",
+        "planId": "p-1-2",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M485EVK6EXWVD9AT9TW48T9Z",
+      "deviceId": "v020-mac",
+      "seq": 33,
+      "occurredAt": "2026-10-06T08:32:07.782Z",
+      "schema": 1,
+      "event": {
+        "type": "session.paused",
+        "sessionId": "s-6"
+      }
+    },
+    {
+      "id": "01M485JGS625X0KG6M29C7WJBG",
+      "deviceId": "v020-mac",
+      "seq": 34,
+      "occurredAt": "2026-10-06T08:34:07.782Z",
+      "schema": 1,
+      "event": {
+        "type": "session.resumed",
+        "sessionId": "s-6"
+      }
+    },
+    {
+      "id": "01M486HMW6B0PAJ0RZ7935NMNG",
+      "deviceId": "v020-mac",
+      "seq": 35,
+      "occurredAt": "2026-10-06T08:51:07.782Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-6",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M486KFF63G2TJYWQ9E39P8PN",
+      "deviceId": "v020-mac",
+      "seq": 36,
+      "occurredAt": "2026-10-06T08:52:07.782Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-6",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M486KFF63G2TJYWQ9E39P8PP",
+      "deviceId": "v020-mac",
+      "seq": 37,
+      "occurredAt": "2026-10-06T08:52:07.782Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-6",
+        "focusRating": 5
+      }
+    },
+    {
+      "id": "01M4AF50R0AJBASV0NWTZTFBDY",
+      "deviceId": "v020-mac",
+      "seq": 38,
+      "occurredAt": "2026-10-07T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-2-0",
+        "startAt": "2026-10-07T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4AJV67AZZG1HJ9QBQN21CTP",
+      "deviceId": "v020-mac",
+      "seq": 39,
+      "occurredAt": "2026-10-07T07:04:32.234Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-7",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-07T07:00:00.000Z",
+        "planId": "p-2-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4AM8Z2A68S8JSGMCD3MTNW4",
+      "deviceId": "v020-mac",
+      "seq": 40,
+      "occurredAt": "2026-10-07T07:29:32.234Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-7",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4AMASNACVH1NVJ7NWG2P8FZ",
+      "deviceId": "v020-mac",
+      "seq": 41,
+      "occurredAt": "2026-10-07T07:30:32.234Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-7",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4AMASNACVH1NVJ7NWG2P8G0",
+      "deviceId": "v020-mac",
+      "seq": 42,
+      "occurredAt": "2026-10-07T07:30:32.234Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-7",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M4AMASNACVH1NVJ7NWG2P8G1",
+      "deviceId": "v020-mac",
+      "seq": 43,
+      "occurredAt": "2026-10-07T07:30:32.234Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M4AM8Z2A68S8JSGMCD3MTNW4",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "face.square-berry",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M4D1HQR0ZC48XPEBPJ0XTB44",
+      "deviceId": "v020-mac",
+      "seq": 44,
+      "occurredAt": "2026-10-08T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-3-0",
+        "startAt": "2026-10-08T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4D4YNKBC2VKP8CZW16QQ0R6",
+      "deviceId": "v020-mac",
+      "seq": 45,
+      "occurredAt": "2026-10-08T06:59:29.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-8",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-08T07:00:00.000Z",
+        "planId": "p-3-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4D6CEEBARPP874B6RGES662",
+      "deviceId": "v020-mac",
+      "seq": 46,
+      "occurredAt": "2026-10-08T07:24:29.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-8",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4D6E91BXY9TF8HNHE1RFQW7",
+      "deviceId": "v020-mac",
+      "seq": 47,
+      "occurredAt": "2026-10-08T07:25:29.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-3-1",
+        "startAt": "2026-10-08T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4D7TQ442RPYJ0T9K9DYS0AP",
+      "deviceId": "v020-mac",
+      "seq": 48,
+      "occurredAt": "2026-10-08T07:49:45.732Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-9",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-08T07:40:00.000Z",
+        "planId": "p-3-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4D98FZ40CJGRS5AZ5RBZPZK",
+      "deviceId": "v020-mac",
+      "seq": 49,
+      "occurredAt": "2026-10-08T08:14:45.732Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-9",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4D9AAJ4GDHQX208A8F0MF5C",
+      "deviceId": "v020-mac",
+      "seq": 50,
+      "occurredAt": "2026-10-08T08:15:45.732Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-9",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4D9AAJ4GDHQX208A8F0MF5D",
+      "deviceId": "v020-mac",
+      "seq": 51,
+      "occurredAt": "2026-10-08T08:15:45.732Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-9",
+        "focusRating": 1
+      }
+    },
+    {
+      "id": "01M4D9C554Q769TXPZ91YHVC33",
+      "deviceId": "v020-mac",
+      "seq": 52,
+      "occurredAt": "2026-10-08T08:16:45.732Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-3-2",
+        "startAt": "2026-10-08T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4D9J8BQ9NM5W8T3NPF0AP61",
+      "deviceId": "v020-mac",
+      "seq": 53,
+      "occurredAt": "2026-10-08T08:20:05.623Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-10",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-08T08:20:00.000Z",
+        "planId": "p-3-2",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4DB016Q67KV2EA0VXRVQTV4",
+      "deviceId": "v020-mac",
+      "seq": 54,
+      "occurredAt": "2026-10-08T08:45:05.623Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-10",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4DB1VSQ9XNSVRPY5DSQRD8P",
+      "deviceId": "v020-mac",
+      "seq": 55,
+      "occurredAt": "2026-10-08T08:46:05.623Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-10",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4DB1VSQ9XNSVRPY5DSQRD8Q",
+      "deviceId": "v020-mac",
+      "seq": 56,
+      "occurredAt": "2026-10-08T08:46:05.623Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-10",
+        "focusRating": 5
+      }
+    },
+    {
+      "id": "01M4DB1VSQ9XNSVRPY5DSQRD8R",
+      "deviceId": "v020-mac",
+      "seq": 57,
+      "occurredAt": "2026-10-08T08:46:05.623Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M4DB016Q67KV2EA0VXRVQTV4",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "face.square-glasses",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M4DB3PCQM37090V8HHYJ4Y0Y",
+      "deviceId": "v020-mac",
+      "seq": 58,
+      "occurredAt": "2026-10-08T08:47:05.623Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-3-3",
+        "startAt": "2026-10-08T09:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4DCB6KWRGB7YPAJYJKHYYWZ",
+      "deviceId": "v020-mac",
+      "seq": 59,
+      "occurredAt": "2026-10-08T09:08:40.188Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-11",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-08T09:00:00.000Z",
+        "planId": "p-3-3",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4DDRZEWQHNVRKV7XEMRP497",
+      "deviceId": "v020-mac",
+      "seq": 60,
+      "occurredAt": "2026-10-08T09:33:40.188Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-11",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4DDTT1WJ9TBRQV66FQRY2DZ",
+      "deviceId": "v020-mac",
+      "seq": 61,
+      "occurredAt": "2026-10-08T09:34:40.188Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-11",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4DDTT1WJ9TBRQV66FQRY2E0",
+      "deviceId": "v020-mac",
+      "seq": 62,
+      "occurredAt": "2026-10-08T09:34:40.188Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-11",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M4FKYER0A75FF4E8EA76M232",
+      "deviceId": "v020-mac",
+      "seq": 63,
+      "occurredAt": "2026-10-09T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-4-0",
+        "startAt": "2026-10-09T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4FQWF7JE3681ZVSHBSRP2A0",
+      "deviceId": "v020-mac",
+      "seq": 64,
+      "occurredAt": "2026-10-09T07:08:49.266Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-12",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-09T07:00:00.000Z",
+        "planId": "p-4-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4FSA82JDRX5GSDF2ENENB79",
+      "deviceId": "v020-mac",
+      "seq": 65,
+      "occurredAt": "2026-10-09T07:33:49.266Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-12",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4FSC2NJKYV2NTDMT6P4DAVQ",
+      "deviceId": "v020-mac",
+      "seq": 66,
+      "occurredAt": "2026-10-09T07:34:49.266Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-12",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4FSC2NJKYV2NTDMT6P4DAVR",
+      "deviceId": "v020-mac",
+      "seq": 67,
+      "occurredAt": "2026-10-09T07:34:49.266Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-12",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M4FSDX8JW8VJ4GES7X9SRA0P",
+      "deviceId": "v020-mac",
+      "seq": 68,
+      "occurredAt": "2026-10-09T07:35:49.266Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-4-1",
+        "startAt": "2026-10-09T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4FSNE2PRKSHCR94S1ETQTW4",
+      "deviceId": "v020-mac",
+      "seq": 69,
+      "occurredAt": "2026-10-09T07:39:55.862Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-13",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-09T07:40:00.000Z",
+        "planId": "p-4-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4FSTXVP4F4XSJNPFNE7YW38",
+      "deviceId": "v020-mac",
+      "seq": 70,
+      "occurredAt": "2026-10-09T07:42:55.862Z",
+      "schema": 1,
+      "event": {
+        "type": "session.abandoned",
+        "sessionId": "s-13"
+      }
+    },
+    {
+      "id": "01M4J6B5R0VBFW2HZV9WYJBP0K",
+      "deviceId": "v020-mac",
+      "seq": 71,
+      "occurredAt": "2026-10-10T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-5-0",
+        "startAt": "2026-10-10T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4J9MTVBT36G3WBT97RWG1ZT",
+      "deviceId": "v020-mac",
+      "seq": 72,
+      "occurredAt": "2026-10-10T06:57:42.251Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-14",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-10T07:00:00.000Z",
+        "planId": "p-5-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4JB2KPB1SE79PTAT9Y9TYS7",
+      "deviceId": "v020-mac",
+      "seq": 73,
+      "occurredAt": "2026-10-10T07:22:42.251Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-14",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4JB4E9BZBA478RCQM4N44TD",
+      "deviceId": "v020-mac",
+      "seq": 74,
+      "occurredAt": "2026-10-10T07:23:42.251Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-14",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4JB4E9BZBA478RCQM4N44TE",
+      "deviceId": "v020-mac",
+      "seq": 75,
+      "occurredAt": "2026-10-10T07:23:42.251Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-14",
+        "focusRating": 3
+      }
+    },
+    {
+      "id": "01M4JB4E9BZBA478RCQM4N44TF",
+      "deviceId": "v020-mac",
+      "seq": 76,
+      "occurredAt": "2026-10-10T07:23:42.251Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M4JB2KPB1SE79PTAT9Y9TYS7",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "skin.inky.mint",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M4JB68WB7MB4XWFYX24XV4BR",
+      "deviceId": "v020-mac",
+      "seq": 77,
+      "occurredAt": "2026-10-10T07:24:42.251Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-5-1",
+        "startAt": "2026-10-10T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4JCHF3RDC3ZW7N2894Z0JMF",
+      "deviceId": "v020-mac",
+      "seq": 78,
+      "occurredAt": "2026-10-10T07:48:17.656Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-15",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-10T07:40:00.000Z",
+        "planId": "p-5-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4JDZ7YRTXNFD4NC1XDZC2FF",
+      "deviceId": "v020-mac",
+      "seq": 79,
+      "occurredAt": "2026-10-10T08:13:17.656Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-15",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4JE12HR23GAXYM8V002TVNT",
+      "deviceId": "v020-mac",
+      "seq": 80,
+      "occurredAt": "2026-10-10T08:14:17.656Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-15",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4QB4KR07PC7T218BXCVZWTE",
+      "deviceId": "v020-mac",
+      "seq": 81,
+      "occurredAt": "2026-10-12T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-7-0",
+        "startAt": "2026-10-12T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4QF3HRZD853RCRN376CBCJX",
+      "deviceId": "v020-mac",
+      "seq": 82,
+      "occurredAt": "2026-10-12T07:09:19.519Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-16",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-12T07:00:00.000Z",
+        "planId": "p-7-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4QGHAKZXGP8Z8YYAWST4M0K",
+      "deviceId": "v020-mac",
+      "seq": 83,
+      "occurredAt": "2026-10-12T07:34:19.519Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-16",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4QGK56Z5TCMG8GKDHVEFAHE",
+      "deviceId": "v020-mac",
+      "seq": 84,
+      "occurredAt": "2026-10-12T07:35:19.519Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-16",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4QGK56Z5TCMG8GKDHVEFAHF",
+      "deviceId": "v020-mac",
+      "seq": 85,
+      "occurredAt": "2026-10-12T07:35:19.519Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-16",
+        "focusRating": 3
+      }
+    },
+    {
+      "id": "01M4QGMZSZRAXYKDKAAA8M2Z7W",
+      "deviceId": "v020-mac",
+      "seq": 86,
+      "occurredAt": "2026-10-12T07:36:19.519Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-7-1",
+        "startAt": "2026-10-12T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4QHBEZXM133YVR8326BXP9J",
+      "deviceId": "v020-mac",
+      "seq": 87,
+      "occurredAt": "2026-10-12T07:48:35.965Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-17",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-12T07:40:00.000Z",
+        "planId": "p-7-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4QJS7TX8TXZR4TWCK02V80S",
+      "deviceId": "v020-mac",
+      "seq": 88,
+      "occurredAt": "2026-10-12T08:13:35.965Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-17",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4QJV2DXG1EYQP1BQ91KXBCH",
+      "deviceId": "v020-mac",
+      "seq": 89,
+      "occurredAt": "2026-10-12T08:14:35.965Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-17",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4QJV2DXG1EYQP1BQ91KXBCJ",
+      "deviceId": "v020-mac",
+      "seq": 90,
+      "occurredAt": "2026-10-12T08:14:35.965Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M4QJS7TX8TXZR4TWCK02V80S",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "outfit.scarf-lilac",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M4SXHAR0SRK85PJJ8XTRRXQ2",
+      "deviceId": "v020-mac",
+      "seq": 91,
+      "occurredAt": "2026-10-13T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-8-0",
+        "startAt": "2026-10-13T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4T1EZAKQMXHFAKER71YNPDF",
+      "deviceId": "v020-mac",
+      "seq": 92,
+      "occurredAt": "2026-10-13T07:08:37.075Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-18",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-13T07:00:00.000Z",
+        "planId": "p-8-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4T2WR5KA5JY77MGZTPCC9BG",
+      "deviceId": "v020-mac",
+      "seq": 93,
+      "occurredAt": "2026-10-13T07:33:37.075Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-18",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4T2YJRKMBZNBKFE4EH2KQ44",
+      "deviceId": "v020-mac",
+      "seq": 94,
+      "occurredAt": "2026-10-13T07:34:37.075Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-18",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4T2YJRKMBZNBKFE4EH2KQ45",
+      "deviceId": "v020-mac",
+      "seq": 95,
+      "occurredAt": "2026-10-13T07:34:37.075Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-18",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M4T30DBK1VZSDGPMNMEX2EPK",
+      "deviceId": "v020-mac",
+      "seq": 96,
+      "occurredAt": "2026-10-13T07:35:37.075Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-8-1",
+        "startAt": "2026-10-13T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4T3HHKD5867350YYAN1QBRJ",
+      "deviceId": "v020-mac",
+      "seq": 97,
+      "occurredAt": "2026-10-13T07:44:58.477Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-19",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-13T07:40:00.000Z",
+        "planId": "p-8-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4T4ZAED4Z3TRAV58KT886PX",
+      "deviceId": "v020-mac",
+      "seq": 98,
+      "occurredAt": "2026-10-13T08:09:58.477Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-19",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4T5151D114BVC3QXKT70PSW",
+      "deviceId": "v020-mac",
+      "seq": 99,
+      "occurredAt": "2026-10-13T08:10:58.477Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-19",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4T5151D114BVC3QXKT70PSX",
+      "deviceId": "v020-mac",
+      "seq": 100,
+      "occurredAt": "2026-10-13T08:10:58.477Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-19",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M4T52ZMDEEEK0YJ7857M3TBH",
+      "deviceId": "v020-mac",
+      "seq": 101,
+      "occurredAt": "2026-10-13T08:11:58.477Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-8-2",
+        "startAt": "2026-10-13T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4T5PY4VMZFHGPGMATFPV6BW",
+      "deviceId": "v020-mac",
+      "seq": 102,
+      "occurredAt": "2026-10-13T08:22:52.315Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-20",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-13T08:20:00.000Z",
+        "planId": "p-8-2",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4T74PZVJ7KNG1JWQW1YEFN8",
+      "deviceId": "v020-mac",
+      "seq": 103,
+      "occurredAt": "2026-10-13T08:47:52.315Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-20",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4T76HJV4YCPT26XWPJH78TV",
+      "deviceId": "v020-mac",
+      "seq": 104,
+      "occurredAt": "2026-10-13T08:48:52.315Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-20",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4T76HJV4YCPT26XWPJH78TW",
+      "deviceId": "v020-mac",
+      "seq": 105,
+      "occurredAt": "2026-10-13T08:48:52.315Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-20",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M4T76HJV4YCPT26XWPJH78TX",
+      "deviceId": "v020-mac",
+      "seq": 106,
+      "occurredAt": "2026-10-13T08:48:52.315Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M4T74PZVJ7KNG1JWQW1YEFN8",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "head.cap-berry",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M4WFY1R0CCVZRGTAH8BGMFDJ",
+      "deviceId": "v020-mac",
+      "seq": 107,
+      "occurredAt": "2026-10-14T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-9-0",
+        "startAt": "2026-10-14T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4WKA9MTVGGFTPN7SVWNGMJN",
+      "deviceId": "v020-mac",
+      "seq": 108,
+      "occurredAt": "2026-10-14T06:59:07.034Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-21",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-14T07:00:00.000Z",
+        "planId": "p-9-0",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4WKRYCT4XHMRC3BKYE0E1E6",
+      "deviceId": "v020-mac",
+      "seq": 109,
+      "occurredAt": "2026-10-14T07:07:07.034Z",
+      "schema": 1,
+      "event": {
+        "type": "session.paused",
+        "sessionId": "s-21"
+      }
+    },
+    {
+      "id": "01M4WKWKJTV6YC44YDQ33XG7MR",
+      "deviceId": "v020-mac",
+      "seq": 110,
+      "occurredAt": "2026-10-14T07:09:07.034Z",
+      "schema": 1,
+      "event": {
+        "type": "session.resumed",
+        "sessionId": "s-21"
+      }
+    },
+    {
+      "id": "01M4WMVQNT4ZBE66Q2MH3321GV",
+      "deviceId": "v020-mac",
+      "seq": 111,
+      "occurredAt": "2026-10-14T07:26:07.034Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-21",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4WMXJ8T718GQNYQFZK2D5MK",
+      "deviceId": "v020-mac",
+      "seq": 112,
+      "occurredAt": "2026-10-14T07:27:07.034Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-21",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4WMXJ8T718GQNYQFZK2D5MM",
+      "deviceId": "v020-mac",
+      "seq": 113,
+      "occurredAt": "2026-10-14T07:27:07.034Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-21",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M4WMZCVTFYBRCEV64F75MKRM",
+      "deviceId": "v020-mac",
+      "seq": 114,
+      "occurredAt": "2026-10-14T07:28:07.034Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-9-1",
+        "startAt": "2026-10-14T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4WNW163865W4CHJ2HAZ7HNE",
+      "deviceId": "v020-mac",
+      "seq": 115,
+      "occurredAt": "2026-10-14T07:43:45.347Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-22",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-14T07:40:00.000Z",
+        "planId": "p-9-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4WP1GZ3HZZ3GJDCN8856X2X",
+      "deviceId": "v020-mac",
+      "seq": 116,
+      "occurredAt": "2026-10-14T07:46:45.347Z",
+      "schema": 1,
+      "event": {
+        "type": "session.abandoned",
+        "sessionId": "s-22"
+      }
+    },
+    {
+      "id": "01M4WP3BJ3H8N341SGBM9D1QSG",
+      "deviceId": "v020-mac",
+      "seq": 117,
+      "occurredAt": "2026-10-14T07:47:45.347Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-9-2",
+        "startAt": "2026-10-14T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4WRB6DJ8KMM79SAQ2RFCH60",
+      "deviceId": "v020-mac",
+      "seq": 118,
+      "occurredAt": "2026-10-14T08:26:59.378Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-23",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-14T08:20:00.000Z",
+        "planId": "p-9-2",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M4WSRZ8JW8TVPCR1V59DY2TF",
+      "deviceId": "v020-mac",
+      "seq": 119,
+      "occurredAt": "2026-10-14T08:51:59.378Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-23",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M4WSTSVJVHNN6C0DMFSQ7Z80",
+      "deviceId": "v020-mac",
+      "seq": 120,
+      "occurredAt": "2026-10-14T08:52:59.378Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-23",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4WSTSVJVHNN6C0DMFSQ7Z81",
+      "deviceId": "v020-mac",
+      "seq": 121,
+      "occurredAt": "2026-10-14T08:52:59.378Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-23",
+        "focusRating": 3
+      }
+    },
+    {
+      "id": "01M4Z2ARR07YKYZYRN89ED40GA",
+      "deviceId": "v020-mac",
+      "seq": 122,
+      "occurredAt": "2026-10-15T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-10-0",
+        "startAt": "2026-10-15T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4Z5Y0NQ0ASXHEJJZQFXC7VZ",
+      "deviceId": "v020-mac",
+      "seq": 123,
+      "occurredAt": "2026-10-15T07:02:56.439Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-24",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-15T07:00:00.000Z",
+        "planId": "p-10-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M4Z7BSGQZVYPGY23W73D2QQN",
+      "deviceId": "v020-mac",
+      "seq": 124,
+      "occurredAt": "2026-10-15T07:27:56.439Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-24",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M4Z7DM3QFZGHVPT7D0YJDJM0",
+      "deviceId": "v020-mac",
+      "seq": 125,
+      "occurredAt": "2026-10-15T07:28:56.439Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-24",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M4Z7DM3QFZGHVPT7D0YJDJM1",
+      "deviceId": "v020-mac",
+      "seq": 126,
+      "occurredAt": "2026-10-15T07:28:56.439Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-24",
+        "focusRating": 5
+      }
+    },
+    {
+      "id": "01M4Z7DM3QFZGHVPT7D0YJDJM2",
+      "deviceId": "v020-mac",
+      "seq": 127,
+      "occurredAt": "2026-10-15T07:28:56.439Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M4Z7BSGQZVYPGY23W73D2QQN",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "skin.maple.mossy",
+            "rarity": "uncommon",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M51MQFR0ME5ZVDDD8Q8WMT7E",
+      "deviceId": "v020-mac",
+      "seq": 128,
+      "occurredAt": "2026-10-16T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-11-0",
+        "startAt": "2026-10-16T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M51QZMXYAEDRJBXM3SPH3J8Y",
+      "deviceId": "v020-mac",
+      "seq": 129,
+      "occurredAt": "2026-10-16T06:56:53.182Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-25",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-16T07:00:00.000Z",
+        "planId": "p-11-0",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M51SDDRYB7EKZ9SRQTWBYPBX",
+      "deviceId": "v020-mac",
+      "seq": 130,
+      "occurredAt": "2026-10-16T07:21:53.182Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-25",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M51SDDRYB7EKZ9SRQTWBYPBY",
+      "deviceId": "v020-mac",
+      "seq": 131,
+      "occurredAt": "2026-10-16T07:21:53.182Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-25",
+        "focusRating": 3
+      }
+    },
+    {
+      "id": "01M54746R03C22XAE6048APJRZ",
+      "deviceId": "v020-mac",
+      "seq": 132,
+      "occurredAt": "2026-10-17T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-12-0",
+        "startAt": "2026-10-17T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M54AMD33M2EAVZ32KBT34V46",
+      "deviceId": "v020-mac",
+      "seq": 133,
+      "occurredAt": "2026-10-17T07:01:16.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-26",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-17T07:00:00.000Z",
+        "planId": "p-12-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M54B31V3G1P5W9PDMBHVM0HN",
+      "deviceId": "v020-mac",
+      "seq": 134,
+      "occurredAt": "2026-10-17T07:09:16.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.paused",
+        "sessionId": "s-26"
+      }
+    },
+    {
+      "id": "01M54B6Q13VCCJRVX9JMKZZBJA",
+      "deviceId": "v020-mac",
+      "seq": 135,
+      "occurredAt": "2026-10-17T07:11:16.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.resumed",
+        "sessionId": "s-26"
+      }
+    },
+    {
+      "id": "01M54C5V43YYCVJT1SZQHDW570",
+      "deviceId": "v020-mac",
+      "seq": 136,
+      "occurredAt": "2026-10-17T07:28:16.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-26",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M54C7NQ3ASX69404Q8192W4R",
+      "deviceId": "v020-mac",
+      "seq": 137,
+      "occurredAt": "2026-10-17T07:29:16.515Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-26",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M54C7NQ3ASX69404Q8192W4S",
+      "deviceId": "v020-mac",
+      "seq": 138,
+      "occurredAt": "2026-10-17T07:29:16.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-26",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M54C9GA3W08Z4EQKJSFB4BMY",
+      "deviceId": "v020-mac",
+      "seq": 139,
+      "occurredAt": "2026-10-17T07:30:16.515Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-12-1",
+        "startAt": "2026-10-17T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M54D7ETV7S7K1T6H8YKRJVAR",
+      "deviceId": "v020-mac",
+      "seq": 140,
+      "occurredAt": "2026-10-17T07:46:38.043Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-27",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-17T07:40:00.000Z",
+        "planId": "p-12-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M54DP3JV480WE8F14BJDRMPY",
+      "deviceId": "v020-mac",
+      "seq": 141,
+      "occurredAt": "2026-10-17T07:54:38.043Z",
+      "schema": 1,
+      "event": {
+        "type": "session.paused",
+        "sessionId": "s-27"
+      }
+    },
+    {
+      "id": "01M54DSRRVHWMPVH21CBB7VVG9",
+      "deviceId": "v020-mac",
+      "seq": 142,
+      "occurredAt": "2026-10-17T07:56:38.043Z",
+      "schema": 1,
+      "event": {
+        "type": "session.resumed",
+        "sessionId": "s-27"
+      }
+    },
+    {
+      "id": "01M54ERWVV31ZR49HJJWTVPN08",
+      "deviceId": "v020-mac",
+      "seq": 143,
+      "occurredAt": "2026-10-17T08:13:38.043Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-27",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M54ETQEVS7296DFAQ5FARPH3",
+      "deviceId": "v020-mac",
+      "seq": 144,
+      "occurredAt": "2026-10-17T08:14:38.043Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-27",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M54ETQEVS7296DFAQ5FARPH4",
+      "deviceId": "v020-mac",
+      "seq": 145,
+      "occurredAt": "2026-10-17T08:14:38.043Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M54ERWVV31ZR49HJJWTVPN08",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "aura.soft-glow",
+            "rarity": "rare",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M59BXMR0ZN1PJHBRRSSQZWXZ",
+      "deviceId": "v020-mac",
+      "seq": 146,
+      "occurredAt": "2026-10-19T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-14-0",
+        "startAt": "2026-10-19T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M59FWY0RHS0DV8WX3H7KJ6SM",
+      "deviceId": "v020-mac",
+      "seq": 147,
+      "occurredAt": "2026-10-19T07:09:31.032Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-28",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-19T07:00:00.000Z",
+        "planId": "p-14-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M59HAPVR67F32GK6DX42N5R2",
+      "deviceId": "v020-mac",
+      "seq": 148,
+      "occurredAt": "2026-10-19T07:34:31.032Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-28",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M59HCHERAMEKZRD4C6QAKDQD",
+      "deviceId": "v020-mac",
+      "seq": 149,
+      "occurredAt": "2026-10-19T07:35:31.032Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-28",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M59HEC1RPPC0YJ1SQ8NVH79R",
+      "deviceId": "v020-mac",
+      "seq": 150,
+      "occurredAt": "2026-10-19T07:36:31.032Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-14-1",
+        "startAt": "2026-10-19T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M59HR4TB383Z95SAS2X4RPMQ",
+      "deviceId": "v020-mac",
+      "seq": 151,
+      "occurredAt": "2026-10-19T07:41:51.307Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-29",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-19T07:40:00.000Z",
+        "planId": "p-14-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M59J6SJBRC4WEV27VW4YW0JK",
+      "deviceId": "v020-mac",
+      "seq": 152,
+      "occurredAt": "2026-10-19T07:49:51.307Z",
+      "schema": 1,
+      "event": {
+        "type": "session.paused",
+        "sessionId": "s-29"
+      }
+    },
+    {
+      "id": "01M59JAERB2QQSSE7XT60D4XTC",
+      "deviceId": "v020-mac",
+      "seq": 153,
+      "occurredAt": "2026-10-19T07:51:51.307Z",
+      "schema": 1,
+      "event": {
+        "type": "session.resumed",
+        "sessionId": "s-29"
+      }
+    },
+    {
+      "id": "01M59K9JVBQC6DE571J67BQQ1Q",
+      "deviceId": "v020-mac",
+      "seq": 154,
+      "occurredAt": "2026-10-19T08:08:51.307Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-29",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M59KBDEB5A9QCAJ0FYG8JSVH",
+      "deviceId": "v020-mac",
+      "seq": 155,
+      "occurredAt": "2026-10-19T08:09:51.307Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-29",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M59KBDEB5A9QCAJ0FYG8JSVJ",
+      "deviceId": "v020-mac",
+      "seq": 156,
+      "occurredAt": "2026-10-19T08:09:51.307Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-29",
+        "focusRating": 3
+      }
+    },
+    {
+      "id": "01M59KD81BVJQ5G0FJPJQ069E7",
+      "deviceId": "v020-mac",
+      "seq": 157,
+      "occurredAt": "2026-10-19T08:10:51.307Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-14-2",
+        "startAt": "2026-10-19T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M59KYMARCDF4AX8THGF1R8B0",
+      "deviceId": "v020-mac",
+      "seq": 158,
+      "occurredAt": "2026-10-19T08:20:20.952Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-30",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-19T08:20:00.000Z",
+        "planId": "p-14-2",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M59NCD5R7EYMYYP34JBN94G9",
+      "deviceId": "v020-mac",
+      "seq": 159,
+      "occurredAt": "2026-10-19T08:45:20.952Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-30",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M59NE7RR1WQD07EWKD186GQX",
+      "deviceId": "v020-mac",
+      "seq": 160,
+      "occurredAt": "2026-10-19T08:46:20.952Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-30",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M59NE7RR1WQD07EWKD186GQY",
+      "deviceId": "v020-mac",
+      "seq": 161,
+      "occurredAt": "2026-10-19T08:46:20.952Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M59NCD5R7EYMYYP34JBN94G9",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "skin.inky.mint",
+            "rarity": "common",
+            "duplicate": true,
+            "stardust": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M5BYABR0CZR64D2XNF565F1N",
+      "deviceId": "v020-mac",
+      "seq": 162,
+      "occurredAt": "2026-10-20T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-15-0",
+        "startAt": "2026-10-20T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5C1RZ138A1RK4J0G9EZBMX9",
+      "deviceId": "v020-mac",
+      "seq": 163,
+      "occurredAt": "2026-10-20T07:00:24.227Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-31",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-20T07:00:00.000Z",
+        "planId": "p-15-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5C1YET3CNQWY011YX1S4BCY",
+      "deviceId": "v020-mac",
+      "seq": 164,
+      "occurredAt": "2026-10-20T07:03:24.227Z",
+      "schema": 1,
+      "event": {
+        "type": "session.abandoned",
+        "sessionId": "s-31"
+      }
+    },
+    {
+      "id": "01M5C209D3HAP53Q47ZPX3EQTN",
+      "deviceId": "v020-mac",
+      "seq": 165,
+      "occurredAt": "2026-10-20T07:04:24.227Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-15-1",
+        "startAt": "2026-10-20T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5C4J8W8Q6ABYFM8ZTY3YG9Z",
+      "deviceId": "v020-mac",
+      "seq": 166,
+      "occurredAt": "2026-10-20T07:49:10.664Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-32",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-20T07:40:00.000Z",
+        "planId": "p-15-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5C601Q8YGFBG7704NZVX9KE",
+      "deviceId": "v020-mac",
+      "seq": 167,
+      "occurredAt": "2026-10-20T08:14:10.664Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-32",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5C61WA8WZE2Q85TTVKGX6WR",
+      "deviceId": "v020-mac",
+      "seq": 168,
+      "occurredAt": "2026-10-20T08:15:10.664Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-32",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5C61WA8WZE2Q85TTVKGX6WS",
+      "deviceId": "v020-mac",
+      "seq": 169,
+      "occurredAt": "2026-10-20T08:15:10.664Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-32",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M5C63PX813X7CGSWWW947YQV",
+      "deviceId": "v020-mac",
+      "seq": 170,
+      "occurredAt": "2026-10-20T08:16:10.664Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-15-2",
+        "startAt": "2026-10-20T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5C6R48BJ0GF1MKPF8H488FF",
+      "deviceId": "v020-mac",
+      "seq": 171,
+      "occurredAt": "2026-10-20T08:27:19.691Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-33",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-20T08:20:00.000Z",
+        "planId": "p-15-2",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5C85X3BGX5JJHEMPAPZ8DSA",
+      "deviceId": "v020-mac",
+      "seq": 172,
+      "occurredAt": "2026-10-20T08:52:19.691Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-33",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5C87QPBH7BHQW53VN09S6EG",
+      "deviceId": "v020-mac",
+      "seq": 173,
+      "occurredAt": "2026-10-20T08:53:19.691Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-33",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5EGQ2R08CW9TW156YZQVN7H",
+      "deviceId": "v020-mac",
+      "seq": 174,
+      "occurredAt": "2026-10-21T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-16-0",
+        "startAt": "2026-10-21T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5EM7BX4AKPFFZZJ0E6CK4X4",
+      "deviceId": "v020-mac",
+      "seq": 175,
+      "occurredAt": "2026-10-21T07:01:19.396Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-34",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-21T07:00:00.000Z",
+        "planId": "p-16-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5ENN4R4JY2HFGFA2FF5FC9V",
+      "deviceId": "v020-mac",
+      "seq": 176,
+      "occurredAt": "2026-10-21T07:26:19.396Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-34",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5ENPZB43343YHWJK3SEGVD5",
+      "deviceId": "v020-mac",
+      "seq": 177,
+      "occurredAt": "2026-10-21T07:27:19.396Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-34",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5ENPZB43343YHWJK3SEGVD6",
+      "deviceId": "v020-mac",
+      "seq": 178,
+      "occurredAt": "2026-10-21T07:27:19.396Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M5ENN4R4JY2HFGFA2FF5FC9V",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "face.round-blue",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M5ENRSY4J3HEW225K0SDTMCC",
+      "deviceId": "v020-mac",
+      "seq": 179,
+      "occurredAt": "2026-10-21T07:28:19.396Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-16-1",
+        "startAt": "2026-10-21T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5EPTZ72FRHN4Y0QPVRBVYT8",
+      "deviceId": "v020-mac",
+      "seq": 180,
+      "occurredAt": "2026-10-21T07:46:58.914Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-35",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-21T07:40:00.000Z",
+        "planId": "p-16-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5ER8R22VV3SS1WN44HEWD9W",
+      "deviceId": "v020-mac",
+      "seq": 181,
+      "occurredAt": "2026-10-21T08:11:58.914Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-35",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5ERAJN2AJH8Y4MRWT8FZ451",
+      "deviceId": "v020-mac",
+      "seq": 182,
+      "occurredAt": "2026-10-21T08:12:58.914Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-35",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5H33SR0W9A7CMX6ZV34FHYX",
+      "deviceId": "v020-mac",
+      "seq": 183,
+      "occurredAt": "2026-10-22T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-17-0",
+        "startAt": "2026-10-22T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5H6C4K2VZD69KBXPTGVQSFJ",
+      "deviceId": "v020-mac",
+      "seq": 184,
+      "occurredAt": "2026-10-22T06:56:58.978Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-36",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-22T07:00:00.000Z",
+        "planId": "p-17-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5H7SXE2HH03AMYKN7GNY3Y6",
+      "deviceId": "v020-mac",
+      "seq": 185,
+      "occurredAt": "2026-10-22T07:21:58.978Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-36",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M5H7SXE2HH03AMYKN7GNY3Y7",
+      "deviceId": "v020-mac",
+      "seq": 186,
+      "occurredAt": "2026-10-22T07:21:58.978Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-36",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M5H7VR12P3CW2ZZ2V6KYRG41",
+      "deviceId": "v020-mac",
+      "seq": 187,
+      "occurredAt": "2026-10-22T07:22:58.978Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-17-1",
+        "startAt": "2026-10-22T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5H8XJ0JVJ76106CGH5VKZ28",
+      "deviceId": "v020-mac",
+      "seq": 188,
+      "occurredAt": "2026-10-22T07:41:26.930Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-37",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-22T07:40:00.000Z",
+        "planId": "p-17-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5HABAVJ5XDB497FRSCQHA48",
+      "deviceId": "v020-mac",
+      "seq": 189,
+      "occurredAt": "2026-10-22T08:06:26.930Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-37",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5HAD5EJW3KTHEWW4W07MCSS",
+      "deviceId": "v020-mac",
+      "seq": 190,
+      "occurredAt": "2026-10-22T08:07:26.930Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-37",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5HAD5EJW3KTHEWW4W07MCST",
+      "deviceId": "v020-mac",
+      "seq": 191,
+      "occurredAt": "2026-10-22T08:07:26.930Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M5HABAVJ5XDB497FRSCQHA48",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "face.reading-glasses",
+            "rarity": "uncommon",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M5HAF01J5WVGJK6KDTJDPKAN",
+      "deviceId": "v020-mac",
+      "seq": 192,
+      "occurredAt": "2026-10-22T08:08:26.930Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-17-2",
+        "startAt": "2026-10-22T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5HAYTHN42QCF3FXP8Y2SCMG",
+      "deviceId": "v020-mac",
+      "seq": 193,
+      "occurredAt": "2026-10-22T08:17:05.589Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-38",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-22T08:20:00.000Z",
+        "planId": "p-17-2",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5HCCKCNW2C9YB0VJ345G1NA",
+      "deviceId": "v020-mac",
+      "seq": 194,
+      "occurredAt": "2026-10-22T08:42:05.589Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-38",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5HCEDZNQEZ3SMXNQV1S14PK",
+      "deviceId": "v020-mac",
+      "seq": 195,
+      "occurredAt": "2026-10-22T08:43:05.589Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-38",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5HCEDZNQEZ3SMXNQV1S14PM",
+      "deviceId": "v020-mac",
+      "seq": 196,
+      "occurredAt": "2026-10-22T08:43:05.589Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-38",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M5KNGGR0AFDKX78DRVV99AEB",
+      "deviceId": "v020-mac",
+      "seq": 197,
+      "occurredAt": "2026-10-23T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-18-0",
+        "startAt": "2026-10-23T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M5KRYB2KTP1X8QX0ABSN9JXW",
+      "deviceId": "v020-mac",
+      "seq": 198,
+      "occurredAt": "2026-10-23T06:59:58.675Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-39",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-23T07:00:00.000Z",
+        "planId": "p-18-0",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M5KTC3XKSK09DGNE0NGQZKSF",
+      "deviceId": "v020-mac",
+      "seq": 199,
+      "occurredAt": "2026-10-23T07:24:58.675Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-39",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M5KTDYGKPAD9DJBJKQFCEW5Z",
+      "deviceId": "v020-mac",
+      "seq": 200,
+      "occurredAt": "2026-10-23T07:25:58.675Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-39",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5KTDYGKPAD9DJBJKQFCEW60",
+      "deviceId": "v020-mac",
+      "seq": 201,
+      "occurredAt": "2026-10-23T07:25:58.675Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-39",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M5P7X7R0PYVB9B7Q2K11T2G2",
+      "deviceId": "v020-mac",
+      "seq": 202,
+      "occurredAt": "2026-10-24T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-19-0",
+        "startAt": "2026-10-24T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5PBXCSQT8PFVFRKZ9QPZVXC",
+      "deviceId": "v020-mac",
+      "seq": 203,
+      "occurredAt": "2026-10-24T07:09:59.479Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-40",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-24T07:00:00.000Z",
+        "planId": "p-19-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5PC2WJQ6TQ164QJG7MJECC0",
+      "deviceId": "v020-mac",
+      "seq": 204,
+      "occurredAt": "2026-10-24T07:12:59.479Z",
+      "schema": 1,
+      "event": {
+        "type": "session.abandoned",
+        "sessionId": "s-40"
+      }
+    },
+    {
+      "id": "01M5XZ3CR05EXEJCG4Q9M8HR4M",
+      "deviceId": "v020-mac",
+      "seq": 205,
+      "occurredAt": "2026-10-27T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-22-0",
+        "startAt": "2026-10-27T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5Y2J4D90EEQWVGYXD6B7GHP",
+      "deviceId": "v020-mac",
+      "seq": 206,
+      "occurredAt": "2026-10-27T07:00:28.713Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-41",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-27T07:00:00.000Z",
+        "planId": "p-22-0",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5Y3ZX899CBKRDHXV55T2GQ2",
+      "deviceId": "v020-mac",
+      "seq": 207,
+      "occurredAt": "2026-10-27T07:25:28.713Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-41",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5Y41QV9PTKEVDQMT1G4XK29",
+      "deviceId": "v020-mac",
+      "seq": 208,
+      "occurredAt": "2026-10-27T07:26:28.713Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-41",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5Y41QV9PTKEVDQMT1G4XK2A",
+      "deviceId": "v020-mac",
+      "seq": 209,
+      "occurredAt": "2026-10-27T07:26:28.713Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-41",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M5Y41QV9PTKEVDQMT1G4XK2B",
+      "deviceId": "v020-mac",
+      "seq": 210,
+      "occurredAt": "2026-10-27T07:26:28.713Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M5Y3ZX899CBKRDHXV55T2GQ2",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "skin.inky.galaxy",
+            "rarity": "epic",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M5Y43JE92FH2X3WH2G5E49WX",
+      "deviceId": "v020-mac",
+      "seq": 211,
+      "occurredAt": "2026-10-27T07:27:28.713Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-22-1",
+        "startAt": "2026-10-27T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5Y4YBEVTD26Z578FYK46NF5",
+      "deviceId": "v020-mac",
+      "seq": 212,
+      "occurredAt": "2026-10-27T07:42:06.299Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-42",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-27T07:40:00.000Z",
+        "planId": "p-22-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M5Y6C49VTHEK9CNPVFYE3GKG",
+      "deviceId": "v020-mac",
+      "seq": 213,
+      "occurredAt": "2026-10-27T08:07:06.299Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-42",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M5Y6DYWVYGCFGKH6JNY2F3YN",
+      "deviceId": "v020-mac",
+      "seq": 214,
+      "occurredAt": "2026-10-27T08:08:06.299Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-22-2",
+        "startAt": "2026-10-27T08:20:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M5Y6Z5YVNDNRG0K0VECF97KW",
+      "deviceId": "v020-mac",
+      "seq": 215,
+      "occurredAt": "2026-10-27T08:17:30.587Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-43",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-27T08:20:00.000Z",
+        "planId": "p-22-2",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M5Y8CYSVTM4MMSQMKH58MFD6",
+      "deviceId": "v020-mac",
+      "seq": 216,
+      "occurredAt": "2026-10-27T08:42:30.587Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-43",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M5Y8ESCVDZSHHK6QV13F4G3P",
+      "deviceId": "v020-mac",
+      "seq": 217,
+      "occurredAt": "2026-10-27T08:43:30.587Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-43",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M5Y8ESCVDZSHHK6QV13F4G3Q",
+      "deviceId": "v020-mac",
+      "seq": 218,
+      "occurredAt": "2026-10-27T08:43:30.587Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-43",
+        "focusRating": 2
+      }
+    },
+    {
+      "id": "01M60HG3R077VQFSJS3ZZDF8YW",
+      "deviceId": "v020-mac",
+      "seq": 219,
+      "occurredAt": "2026-10-28T06:00:00.000Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-23-0",
+        "startAt": "2026-10-28T07:00:00.000Z",
+        "minutes": 25,
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M60MXPYX5Q5R5YAZJRCHD8RX",
+      "deviceId": "v020-mac",
+      "seq": 220,
+      "occurredAt": "2026-10-28T06:59:51.389Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-44",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-28T07:00:00.000Z",
+        "planId": "p-23-0",
+        "courseId": "c-mech",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M60PBFSX7ZSPY0P1K0J6QVD8",
+      "deviceId": "v020-mac",
+      "seq": 221,
+      "occurredAt": "2026-10-28T07:24:51.389Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-44",
+        "distractions": 1
+      }
+    },
+    {
+      "id": "01M60PDACX01M12S4VBZ37DCT6",
+      "deviceId": "v020-mac",
+      "seq": 222,
+      "occurredAt": "2026-10-28T07:25:51.389Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-44",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M60PDACX01M12S4VBZ37DCT7",
+      "deviceId": "v020-mac",
+      "seq": 223,
+      "occurredAt": "2026-10-28T07:25:51.389Z",
+      "schema": 1,
+      "event": {
+        "type": "crate.opened",
+        "crateId": "study:01M60PBFSX7ZSPY0P1K0J6QVD8",
+        "crateType": "study",
+        "drops": [
+          {
+            "itemId": "head.beanie-lilac",
+            "rarity": "common",
+            "duplicate": false,
+            "stardust": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "01M60PF4ZXR40RE36FE6EPWPR4",
+      "deviceId": "v020-mac",
+      "seq": 224,
+      "occurredAt": "2026-10-28T07:26:51.389Z",
+      "schema": 1,
+      "event": {
+        "type": "session.planned",
+        "planId": "p-23-1",
+        "startAt": "2026-10-28T07:40:00.000Z",
+        "minutes": 25,
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M60QBYD1G9HGFJ4CJ8GDHFYM",
+      "deviceId": "v020-mac",
+      "seq": 225,
+      "occurredAt": "2026-10-28T07:42:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "session.started",
+        "sessionId": "s-45",
+        "plannedMinutes": 25,
+        "plannedStartAt": "2026-10-28T07:40:00.000Z",
+        "planId": "p-23-1",
+        "courseId": "c-alg",
+        "taskId": "t-eig"
+      }
+    },
+    {
+      "id": "01M60QTK51Y054C1P9FYWTN9A9",
+      "deviceId": "v020-mac",
+      "seq": 226,
+      "occurredAt": "2026-10-28T07:50:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "session.paused",
+        "sessionId": "s-45"
+      }
+    },
+    {
+      "id": "01M60QY8B1RKDQSGED4KT7VSJM",
+      "deviceId": "v020-mac",
+      "seq": 227,
+      "occurredAt": "2026-10-28T07:52:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "session.resumed",
+        "sessionId": "s-45"
+      }
+    },
+    {
+      "id": "01M60RXCE1ENPYAPDJ11Q6CXFG",
+      "deviceId": "v020-mac",
+      "seq": 228,
+      "occurredAt": "2026-10-28T08:09:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "session.completed",
+        "sessionId": "s-45",
+        "distractions": 0
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADH",
+      "deviceId": "v020-mac",
+      "seq": 229,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "recall.written",
+        "sessionId": "s-45",
+        "text": "Eigenvalues come from det(A - λI) = 0, and each gives an eigenvector."
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADJ",
+      "deviceId": "v020-mac",
+      "seq": 230,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "session.rated",
+        "sessionId": "s-45",
+        "focusRating": 4
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADK",
+      "deviceId": "v020-mac",
+      "seq": 231,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "todo.completed",
+        "todoId": "td-1"
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADM",
+      "deviceId": "v020-mac",
+      "seq": 232,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "task.completed",
+        "taskId": "t-old"
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADN",
+      "deviceId": "v020-mac",
+      "seq": 233,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "course.archived",
+        "courseId": "c-mech"
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADP",
+      "deviceId": "v020-mac",
+      "seq": 234,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "item.equipped",
+        "mascot": "maple",
+        "slot": "head",
+        "itemId": "head.beanie-lilac"
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADQ",
+      "deviceId": "v020-mac",
+      "seq": 235,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "item.equipped",
+        "mascot": "maple",
+        "slot": "face",
+        "itemId": "face.round-glasses"
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADR",
+      "deviceId": "v020-mac",
+      "seq": 236,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "item.equipped",
+        "mascot": "maple",
+        "slot": "outfit",
+        "itemId": "outfit.scarf-lilac"
+      }
+    },
+    {
+      "id": "01M60RZ711AE406XT4TGE6TADS",
+      "deviceId": "v020-mac",
+      "seq": 237,
+      "occurredAt": "2026-10-28T08:10:34.913Z",
+      "schema": 1,
+      "event": {
+        "type": "item.equipped",
+        "mascot": "maple",
+        "slot": "aura",
+        "itemId": "aura.soft-glow"
+      }
+    }
+  ],
+  "expected": {
+    "xp": 772,
+    "stardust": 5,
+    "oldLevel": 3,
+    "completedSessions": 40,
+    "focusMinutes": 1000,
+    "inventory": {
+      "aura.soft-glow": 1,
+      "face.reading-glasses": 1,
+      "face.round-blue": 1,
+      "face.round-glasses": 1,
+      "face.square-berry": 1,
+      "face.square-glasses": 1,
+      "head.beanie-lilac": 1,
+      "head.cap-berry": 1,
+      "outfit.scarf-lilac": 1,
+      "skin.axo.leucistic": 1,
+      "skin.inky.classic": 1,
+      "skin.inky.galaxy": 1,
+      "skin.inky.mint": 2,
+      "skin.maple.classic": 1,
+      "skin.maple.mossy": 1
+    },
+    "equipped": {
+      "inky": {
+        "skin": "skin.inky.classic"
+      },
+      "axo": {
+        "skin": "skin.axo.leucistic"
+      },
+      "maple": {
+        "skin": "skin.maple.classic",
+        "head": "head.beanie-lilac",
+        "face": "face.round-glasses",
+        "outfit": "outfit.scarf-lilac",
+        "aura": "aura.soft-glow"
+      }
+    },
+    "courses": [
+      {
+        "id": "c-alg",
+        "name": "Linear algebra",
+        "archived": false
+      },
+      {
+        "id": "c-mech",
+        "name": "Mechanics",
+        "archived": true
+      }
+    ],
+    "tasks": [
+      {
+        "id": "t-eig",
+        "title": "Eigenvalues, chapter 5",
+        "done": false
+      },
+      {
+        "id": "t-old",
+        "title": "Old exam",
+        "done": true
+      }
+    ],
+    "todos": [
+      {
+        "id": "t-eig:first",
+        "text": "Read 5.1 and the worked example",
+        "done": false
+      },
+      {
+        "id": "t-old:first",
+        "text": "Do question 1 without notes",
+        "done": false
+      },
+      {
+        "id": "td-1",
+        "text": "Redo problem 5.7 d",
+        "done": true
+      },
+      {
+        "id": "td-2",
+        "text": "Ask about 5.12 in class",
+        "done": false
+      }
+    ],
+    "cratesOpened": 13,
+    "bestOnTimeStreak": 9
+  }
+}

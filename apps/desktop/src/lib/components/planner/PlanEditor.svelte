@@ -57,9 +57,9 @@
     presetFor,
     updatePlan,
   } from "@headstart/core";
-  import { clockTime, fromInputs, plural, toTimeInput } from "$lib/format.ts";
-  import { taskGroups } from "$lib/options.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { clockTime, fromInputs, plural, toTimeInput } from "#lib/format.ts";
+  import { taskGroups } from "#lib/options.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import DatePicker from "../DatePicker.svelte";
   import Select from "../Select.svelte";
 

@@ -50,7 +50,7 @@
 
 <script lang="ts">
   import type { PlaqueGroup } from "@headstart/content";
-  import { GROUP_COLORS, PLAQUE_ICONS, TIER_NUMERALS } from "$lib/plaques.ts";
+  import { GROUP_COLORS, PLAQUE_ICONS, TIER_NUMERALS } from "#lib/plaques.ts";
 
   let {
     group,

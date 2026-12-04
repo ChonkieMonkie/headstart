@@ -26,24 +26,24 @@
   import { getVersion } from "@tauri-apps/api/app";
   import { onMount, type Snippet } from "svelte";
   import { page } from "$app/state";
-  import CompactTimer from "$lib/components/CompactTimer.svelte";
-  import StartPicker from "$lib/components/StartPicker.svelte";
-  import DevMenu from "$lib/components/DevMenu.svelte";
-  import FocusView from "$lib/components/FocusView.svelte";
-  import FreezeDialog from "$lib/components/FreezeDialog.svelte";
-  import LevelUp from "$lib/components/LevelUp.svelte";
-  import Lookahead from "$lib/components/Lookahead.svelte";
-  import ReviewDialog from "$lib/components/ReviewDialog.svelte";
-  import Onboarding from "$lib/components/Onboarding.svelte";
-  import SessionComplete from "$lib/components/SessionComplete.svelte";
-  import Sidebar from "$lib/components/Sidebar.svelte";
-  import { AppleSync } from "$lib/applecal.svelte.ts";
-  import { Calendars } from "$lib/calendars.svelte.ts";
-  import { provideApp } from "$lib/context.ts";
-  import { Study } from "$lib/study.svelte.ts";
-  import { inTauri } from "$lib/tauri.ts";
-  import { followTheme } from "$lib/theme.ts";
-  import { Updater } from "$lib/updater.svelte.ts";
+  import CompactTimer from "#lib/components/CompactTimer.svelte";
+  import StartPicker from "#lib/components/StartPicker.svelte";
+  import DevMenu from "#lib/components/DevMenu.svelte";
+  import FocusView from "#lib/components/FocusView.svelte";
+  import FreezeDialog from "#lib/components/FreezeDialog.svelte";
+  import LevelUp from "#lib/components/LevelUp.svelte";
+  import Lookahead from "#lib/components/Lookahead.svelte";
+  import ReviewDialog from "#lib/components/ReviewDialog.svelte";
+  import Onboarding from "#lib/components/Onboarding.svelte";
+  import SessionComplete from "#lib/components/SessionComplete.svelte";
+  import Sidebar from "#lib/components/Sidebar.svelte";
+  import { AppleSync } from "#lib/applecal.svelte.ts";
+  import { Calendars } from "#lib/calendars.svelte.ts";
+  import { provideApp } from "#lib/context.ts";
+  import { Study } from "#lib/study.svelte.ts";
+  import { inTauri } from "#lib/tauri.ts";
+  import { followTheme } from "#lib/theme.ts";
+  import { Updater } from "#lib/updater.svelte.ts";
 
   let { children }: { children: Snippet } = $props();
 
@@ -63,6 +63,26 @@
       onboarding = study.mascot === null && study.courses.length === 0 && (study.state?.completedSessions ?? 0) === 0;
     }
   });
+
+  /**
+   * No web-page menu on right-click (Reload, Back, Inspect Element) in the built
+   * app, in every window. Text fields, the maths editor and selected text keep
+   * the system menu, so Cut, Copy and Paste still work with the mouse.
+   * Development builds keep the full menu for inspecting.
+   */
+  function oncontextmenu(event: MouseEvent): void {
+    if (!import.meta.env.PROD) return;
+    const editable = event.composedPath().some(
+      (node) =>
+        node instanceof HTMLElement &&
+        (node.isContentEditable ||
+          node.tagName === "TEXTAREA" ||
+          node.tagName === "MATH-FIELD" ||
+          (node instanceof HTMLInputElement && !["button", "checkbox", "radio", "range", "submit", "color", "file"].includes(node.type))),
+    );
+    const selected = (window.getSelection()?.toString() ?? "").trim() !== "";
+    if (!editable && !selected) event.preventDefault();
+  }
 
   // Light, dark or the computer's choice, from Settings.
   $effect(() => {
@@ -116,10 +136,11 @@
       getVersion().then((v) => {
         version = v;
       });
-      if (import.meta.env.PROD) updater.check();
+      if (import.meta.env.PROD) updater.start();
     }
     return () => {
       stopPausing();
+      updater.stop();
       calendars?.stop();
       apple?.stop();
       study.close();
@@ -128,6 +149,7 @@
 </script>
 
 <svelte:window
+  {oncontextmenu}
   onkeydown={(e) => {
     // The developer menu has no button: only this key combination, and only with a developer token.
     if (study?.developer && e.code === "KeyD" && e.altKey && e.shiftKey && (e.metaKey || e.ctrlKey)) {

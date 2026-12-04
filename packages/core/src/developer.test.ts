@@ -23,6 +23,7 @@ import { craftBlocker, cratePool } from "./crates.ts";
 import { readDeveloperToken, readGrant, type Signed, verifySigned } from "./developer.ts";
 import { StudyEngine } from "./engine.ts";
 import { defaultContext } from "./index.ts";
+import { insightTotalForLevel } from "./rewards.ts";
 import type { CoreContext } from "./state.ts";
 import { MemoryEventStore } from "./store.ts";
 
@@ -153,8 +154,8 @@ describe("developer events", () => {
       type: "streak",
       openedAt: null,
     });
-    // 250 XP is level 2, and reaching it gives 30 Insight on top of the 500.
-    expect(engine.state.stardust).toBe(530);
+    // 250 XP is level 5, and reaching it pays that level's Insight on top of the 500.
+    expect(engine.state.stardust).toBe(500 + insightTotalForLevel(5, defaultContext.rewards));
     expect(engine.state.xp).toBe(250);
     await run((s, c) => developer.takeItem(s, "head.halo", c));
     expect(engine.state.inventory.has("head.halo")).toBe(false);

@@ -22,10 +22,10 @@
   import { formatDuration, WORK_MODES, type WorkMode } from "@headstart/core";
   import { Mascot, MASCOT_TINTS } from "@headstart/ui";
   import { goto } from "$app/navigation";
-  import { plural } from "$lib/format.ts";
-  import { courseLabel } from "$lib/options.ts";
-  import type { Study } from "$lib/study.svelte.ts";
-  import { MODE_LABELS } from "$lib/modes.ts";
+  import { plural } from "#lib/format.ts";
+  import { courseLabel } from "#lib/options.ts";
+  import type { Study } from "#lib/study.svelte.ts";
+  import { MODE_LABELS } from "#lib/modes.ts";
   import MathField from "./MathField.svelte";
   import PlaqueNews from "./PlaqueNews.svelte";
   import MathText from "./MathText.svelte";

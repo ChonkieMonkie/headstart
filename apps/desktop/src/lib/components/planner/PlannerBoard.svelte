@@ -34,8 +34,8 @@
     tasksToPlan,
   } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
-  import { useApp } from "$lib/context.ts";
-  import { clockTime, fromInputs, plural } from "$lib/format.ts";
+  import { useApp } from "#lib/context.ts";
+  import { clockTime, fromInputs, plural } from "#lib/format.ts";
   import PlanEditor, { type EditorGhost, type EditorRequest } from "./PlanEditor.svelte";
   import PlanGrid, { type GridSlot } from "./PlanGrid.svelte";
   import ToPlan from "./ToPlan.svelte";

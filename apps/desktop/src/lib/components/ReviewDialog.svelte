@@ -33,8 +33,8 @@
     writeRecall,
   } from "@headstart/core";
   import { Mascot } from "@headstart/ui";
-  import { plural, weekdayOf } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural, weekdayOf } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import CourseName from "./CourseName.svelte";
   import MathField from "./MathField.svelte";
   import MathText from "./MathText.svelte";

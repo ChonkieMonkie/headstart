@@ -20,7 +20,7 @@
 <script lang="ts">
   import { items, MASCOTS, type MascotId } from "@headstart/content";
   import { lookFor, Mascot, MASCOT_NAMES, MASCOT_SPECIES, MASCOT_TINTS } from "@headstart/ui";
-  import type { Study } from "$lib/study.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
 

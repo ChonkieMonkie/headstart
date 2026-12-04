@@ -19,7 +19,7 @@
 <!-- Text with LaTeX between dollar signs drawn as maths. Plain text stays plain and never loads KaTeX. -->
 <script lang="ts">
   import { splitMath } from "@headstart/core";
-  import { ensureKatex, math, renderTex } from "$lib/math.svelte.ts";
+  import { ensureKatex, math, renderTex } from "#lib/math.svelte.ts";
 
   let { text }: { text: string } = $props();
 

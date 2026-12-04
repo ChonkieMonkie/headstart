@@ -19,9 +19,9 @@
 <!-- Settings: the focus tools of this computer. The distraction guard with its list of apps, and Do Not Disturb during sessions. -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { fromSystem, sameApp, suggestions } from "$lib/focusTools.svelte.ts";
-  import { type AppInfo, type DndStatus, dnd, type GuardedApp, guard } from "$lib/shell.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { fromSystem, sameApp, suggestions } from "#lib/focusTools.svelte.ts";
+  import { type AppInfo, type DndStatus, dnd, type GuardedApp, guard } from "#lib/shell.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
   const tools = $derived(study.tools);
@@ -103,6 +103,36 @@
   function setQuiet(on: boolean): void {
     tools.setDnd(on);
     study.toolsChanged();
+  }
+
+  // The setup guide opens as a popup when Do Not Disturb is turned on before
+  // the two Shortcuts exist, and from the "Setup guide" button.
+  let guideOpen = $state(false);
+  let guideDialog = $state<HTMLDivElement>();
+  let guideOpener: HTMLElement | null = null;
+
+  function toggleQuiet(event: MouseEvent): void {
+    if (tools.dndOn) {
+      setQuiet(false);
+      return;
+    }
+    if (quiet?.ready) {
+      setQuiet(true);
+      return;
+    }
+    openGuide(event.currentTarget as HTMLElement);
+  }
+
+  function openGuide(from: HTMLElement): void {
+    guideOpener = from;
+    guideOpen = true;
+    queueMicrotask(() => guideDialog?.querySelector<HTMLElement>("button")?.focus());
+  }
+
+  function closeGuide(turnOn: boolean): void {
+    guideOpen = false;
+    if (turnOn && quiet?.ready) setQuiet(true);
+    guideOpener?.focus();
   }
 
   /** Turns the Focus on for ten seconds, so the user sees that both Shortcuts work. */
@@ -244,83 +274,102 @@
             Turns your Focus on when a session starts and off when it ends. Headstart's own reminders still come through if
             your Focus allows Headstart.
           {:else}
-            macOS lets no app switch a Focus on by itself, but Headstart can run a Shortcut that does. Set it up once below.
+            Turns your Focus on when a session starts and off when it ends. It needs two Shortcuts the first time: turn it on and a short guide shows how.
           {/if}
         </span>
       </div>
       <div class="control">
+        {#if quiet.kind === "shortcuts"}
+          <button type="button" class="secondary small" onclick={(e) => openGuide(e.currentTarget)}>Setup guide</button>
+        {/if}
         <button
           type="button"
           class="switch"
           role="switch"
           aria-checked={tools.dndOn && quiet.ready}
           aria-labelledby="quiet-label"
-          disabled={!quiet.ready}
-          onclick={() => setQuiet(!tools.dndOn)}
+          onclick={toggleQuiet}
         >
           <span class="knob" aria-hidden="true"></span>
         </button>
       </div>
     </div>
 
-    {#if quiet.kind === "shortcuts"}
-      <div class="block">
-        <ol class="steps">
-          <li>
-            <span class="step" class:ok={quiet.ready} aria-hidden="true">{quiet.ready ? "✓" : "1"}</span>
-            <div>
-              <p class="step-name">Make two Shortcuts</p>
-              <p class="hint">
-                In the Shortcuts app, make a shortcut named <b>Headstart Focus On</b> with one action: <b>Set Focus</b>,
-                turn Do Not Disturb <b>On</b> until <b>Turned Off</b>. Make a second one named <b>Headstart Focus Off</b>
-                with <b>Set Focus</b>, turn Do Not Disturb <b>Off</b>. The names must match exactly.
-              </p>
-              {#if !quiet.ready && quiet.missing.length > 0}
-                <p class="hint missing" role="status">Not found yet: {quiet.missing.join(" and ")}.</p>
-              {/if}
-              <div class="buttons">
-                <button type="button" class="secondary" onclick={() => dnd.openSetup()}>Open Shortcuts</button>
-                <button type="button" class="secondary" disabled={checking} onclick={checkAgain}>
-                  {checking ? "Checking…" : quiet.ready ? "Check again" : "I have made them"}
-                </button>
-              </div>
-            </div>
-          </li>
-          <li>
-            <span class="step" aria-hidden="true">2</span>
-            <div>
-              <p class="step-name">Pick which Focus</p>
-              <p class="hint">
-                Do Not Disturb, or a Focus of your own that still lets your family through. You choose it in the Set Focus
-                action of both Shortcuts.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span class="step" class:ok={trying === "done"} aria-hidden="true">{trying === "done" ? "✓" : "3"}</span>
-            <div>
-              <p class="step-name">Try it</p>
-              <div class="buttons">
-                <button type="button" class="secondary" disabled={!quiet.ready || trying === "on"} onclick={tryIt}>
-                  {trying === "on" ? "Focus is on for 10 seconds…" : "Turn Focus on for 10 seconds"}
-                </button>
-              </div>
-              <p class="hint" role="status">
-                {#if quietError}
-                  <span class="missing">{quietError}</span>
-                {:else if trying === "done"}
-                  It turned on and off again. You are set.
-                {:else}
-                  You should see the Focus turn on in the menu bar, then off again.
+    {#if quiet.kind === "shortcuts" && guideOpen}
+      <div
+        class="backdrop"
+        role="presentation"
+        onclick={(e) => e.target === e.currentTarget && closeGuide(false)}
+        onkeydown={(e) => e.key === "Escape" && closeGuide(false)}
+      >
+        <div class="guide" role="dialog" aria-modal="true" aria-labelledby="guide-h" bind:this={guideDialog}>
+          <h3 id="guide-h">Set up Do Not Disturb</h3>
+          <p class="hint">
+            macOS lets no app switch a Focus on by itself, but Headstart can run a Shortcut that does. Set it up once.
+          </p>
+          <ol class="steps">
+            <li>
+              <span class="step" class:ok={quiet.ready} aria-hidden="true">{quiet.ready ? "✓" : "1"}</span>
+              <div>
+                <p class="step-name">Make two Shortcuts</p>
+                <p class="hint">
+                  In the Shortcuts app, make a shortcut named <b>Headstart Focus On</b> with one action: <b>Set Focus</b>,
+                  turn Do Not Disturb <b>On</b> until <b>Turned Off</b>. Make a second one named <b>Headstart Focus Off</b>
+                  with <b>Set Focus</b>, turn Do Not Disturb <b>Off</b>. The names must match exactly.
+                </p>
+                {#if !quiet.ready && quiet.missing.length > 0}
+                  <p class="hint missing" role="status">Not found yet: {quiet.missing.join(" and ")}.</p>
                 {/if}
-              </p>
-            </div>
-          </li>
-        </ol>
-        <p class="hint">
-          If Headstart quits during a session, it turns the Focus off on the way out. After a crash, it turns it off the next
-          time it starts.
-        </p>
+                <div class="buttons">
+                  <button type="button" class="secondary" onclick={() => dnd.openSetup()}>Open Shortcuts</button>
+                  <button type="button" class="secondary" disabled={checking} onclick={checkAgain}>
+                    {checking ? "Checking…" : quiet.ready ? "Check again" : "I have made them"}
+                  </button>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="step" aria-hidden="true">2</span>
+              <div>
+                <p class="step-name">Pick which Focus</p>
+                <p class="hint">
+                  Do Not Disturb, or a Focus of your own that still lets your family through. You choose it in the Set Focus
+                  action of both Shortcuts.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="step" class:ok={trying === "done"} aria-hidden="true">{trying === "done" ? "✓" : "3"}</span>
+              <div>
+                <p class="step-name">Try it</p>
+                <div class="buttons">
+                  <button type="button" class="secondary" disabled={!quiet.ready || trying === "on"} onclick={tryIt}>
+                    {trying === "on" ? "Focus is on for 10 seconds…" : "Turn Focus on for 10 seconds"}
+                  </button>
+                </div>
+                <p class="hint" role="status">
+                  {#if quietError}
+                    <span class="missing">{quietError}</span>
+                  {:else if trying === "done"}
+                    It turned on and off again. You are set.
+                  {:else}
+                    You should see the Focus turn on in the menu bar, then off again.
+                  {/if}
+                </p>
+              </div>
+            </li>
+          </ol>
+          <p class="hint">
+            If Headstart quits during a session, it turns the Focus off on the way out. After a crash, it turns it off the
+            next time it starts.
+          </p>
+          <div class="guide-foot">
+            <button type="button" class="secondary" onclick={() => closeGuide(false)}>Close</button>
+            <button type="button" class="primary" disabled={!quiet.ready} onclick={() => closeGuide(true)}>
+              {tools.dndOn ? "Done" : "Turn it on"}
+            </button>
+          </div>
+        </div>
       </div>
     {/if}
     {#if study.dndError}
@@ -390,7 +439,77 @@
   .control {
     flex: 0 0 auto;
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .secondary.small {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--hs-backdrop);
+  }
+
+  .guide {
+    width: min(560px, 100%);
+    max-height: calc(100vh - 40px);
+    box-sizing: border-box;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
+    border-radius: 22px;
+    background: var(--hs-surface);
+    color: var(--hs-ink);
+    box-shadow: var(--hs-shadow-dialog);
+  }
+
+  .guide h3 {
+    margin: 0;
+    font-family: var(--hs-font-display);
+    font-weight: 600;
+    font-size: 1.35rem;
+  }
+
+  .guide-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .primary {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--hs-accent);
+    color: var(--hs-on-accent);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .primary:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .primary:focus-visible,
+  .secondary:focus-visible {
+    outline: 3px solid var(--hs-accent);
+    outline-offset: 2px;
   }
 
   .block {

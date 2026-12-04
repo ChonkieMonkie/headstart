@@ -19,8 +19,8 @@
 <!-- Your weeks, on Stats: each finished week with its goal, and the look back written about it. -->
 <script lang="ts">
   import { addDays, formatMinutes, type WeekResult } from "@headstart/core";
-  import { plural, shortDate } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural, shortDate } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
 

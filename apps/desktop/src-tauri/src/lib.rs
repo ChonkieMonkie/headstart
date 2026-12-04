@@ -23,6 +23,7 @@ mod dnd;
 mod export;
 mod focus;
 mod guard;
+mod links;
 mod panel;
 mod ring;
 mod timer;
@@ -111,6 +112,7 @@ pub fn run() {
             dnd::dnd_status,
             dnd::dnd_set,
             dnd::dnd_open_setup,
+            links::open_release_notes,
             take_launch_start,
             read_developer_token,
             open_main_window,

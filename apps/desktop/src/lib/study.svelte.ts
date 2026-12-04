@@ -84,6 +84,7 @@ import {
   movedSlots,
   moveTodo,
   type OddsRow,
+  oldLevelFor,
   openCrate,
   openTasks,
   openTodos,
@@ -192,6 +193,8 @@ const REMINDER_REFRESH_MS = 10 * MINUTE;
 const LAYOUT_KEY = "headstart.focusLayout";
 /** Reviews skipped for today: { day, ids }. Only hides them until tomorrow. */
 const SKIPPED_KEY = "headstart.reviews.skipped";
+/** Set once the note about levels going up to 100 has been seen on this computer. */
+const LEVELS_100_KEY = "headstart.levels100Seen";
 
 /** The reviews being answered, one after another. */
 export interface Reviewing {
@@ -248,6 +251,13 @@ export interface LevelUp {
   insight: number;
   /** The new rank, when the level brought one. */
   rank: Rank | null;
+}
+
+/** The one-time note after levels went up to 100 (v1.0). */
+export interface LevelsRescaled {
+  oldLevel: number;
+  level: number;
+  xp: number;
 }
 
 /** A plaque tier earned since the user last looked. */
@@ -317,6 +327,8 @@ export class Study {
   distractions = $state(0);
   /** A level reached since the last celebration, waiting to be shown. */
   levelUp = $state<LevelUp | null>(null);
+  /** Shown once on each computer after the update to 100 levels. */
+  levelsRescaled = $state<LevelsRescaled | null>(null);
   /** Plaque tiers earned and not looked at yet, oldest first. */
   newPlaques = $state<NewPlaque[]>([]);
   /** The level the user has seen, so only new ones are celebrated. */
@@ -765,6 +777,13 @@ export class Study {
     this.levelUp = null;
   }
 
+  dismissLevelsRescaled(): void {
+    this.levelsRescaled = null;
+    try {
+      localStorage.setItem(LEVELS_100_KEY, "1");
+    } catch {}
+  }
+
   /**
    * After every change: records plaque tiers that were just reached, gives the
    * welcome-back crate when one is due, and notices a new level. Nothing is
@@ -793,18 +812,46 @@ export class Study {
     this.#checkLevel();
   }
 
+  /**
+   * Levels went from 30 to 100 in v1.0, so an existing user's level number
+   * jumps. Instead of a level-up for the jump, a short note says why, once
+   * per computer (localStorage). New users never see it.
+   */
+  #noteLevelsRescaled(): void {
+    const engine = this.engine;
+    if (!engine) return;
+    let seen = false;
+    try {
+      seen = localStorage.getItem(LEVELS_100_KEY) !== null;
+    } catch {}
+    if (seen) return;
+    const xp = engine.state.xp;
+    const rules = engine.context.rewards;
+    const level = levelInfo(xp, rules).level;
+    const oldLevel = oldLevelFor(xp, rules);
+    if (xp <= 0 || level === oldLevel) {
+      try {
+        localStorage.setItem(LEVELS_100_KEY, "1");
+      } catch {}
+      return;
+    }
+    this.levelsRescaled = { oldLevel, level, xp };
+  }
+
   /** Celebrates a new level once the session and its last screen are out of the way. */
   #checkLevel(): void {
     const engine = this.engine;
-    if (!engine || this.active || this.completion || this.levelUp) return;
+    if (!engine || this.active || this.completion || this.levelsRescaled) return;
     const level = levelInfo(engine.state.xp, engine.context.rewards).level;
     if (level <= this.#seenLevel) return;
-    const before = rankFor(this.#seenLevel, ranks);
+    // A level reached while the card is still open joins it, so the card never shows an old level.
+    const from = this.levelUp?.from ?? this.#seenLevel;
+    const before = rankFor(from, ranks);
     const rank = rankFor(level, ranks);
     this.levelUp = {
-      from: this.#seenLevel,
+      from,
       to: level,
-      insight: insightForLevels(this.#seenLevel, level, engine.context.rewards),
+      insight: insightForLevels(from, level, engine.context.rewards),
       rank: rank && rank.id !== before?.id ? rank : null,
     };
     this.#seenLevel = level;
@@ -1079,6 +1126,7 @@ export class Study {
       }
       // Levels reached before this start are not news.
       this.#seenLevel = levelInfo(this.engine.state.xp, ctx.rewards).level;
+      this.#noteLevelsRescaled();
       this.#refresh();
       this.ready = true;
       if (await takeLaunchStart()) await this.start({ auto: true });

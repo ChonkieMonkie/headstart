@@ -1,5 +1,7 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  "extends": "$app/tsconfig",
+  "include": ["src", "test", "*"],
+  "exclude": ["src/service-worker"],
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -14,6 +16,4 @@
     "moduleResolution": "bundler"
   }
   // Path aliases are handled by SvelteKit (https://svelte.dev/docs/kit/configuration#alias).
-  // To change include/exclude, copy them from .svelte-kit/tsconfig.json first:
-  // TypeScript does not merge those lists.
 }

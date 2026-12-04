@@ -19,8 +19,8 @@
 <!-- Before a task's session starts: tick the to-dos to bring along. The next step is ticked, so Enter just starts. -->
 <script lang="ts">
   import { WORK_MODES, type WorkMode } from "@headstart/core";
-  import { MODE_LABELS } from "$lib/modes.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { MODE_LABELS } from "#lib/modes.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import MathText from "./MathText.svelte";
 
   let { study }: { study: Study } = $props();

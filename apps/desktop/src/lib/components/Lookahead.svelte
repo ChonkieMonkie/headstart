@@ -24,10 +24,10 @@
 <script lang="ts">
   import { localDayKey, MAX_REFLECTION_LENGTH, reflectionWeek, tasksToPlan } from "@headstart/core";
   import { Mascot } from "@headstart/ui";
-  import { useApp } from "$lib/context.ts";
+  import { useApp } from "#lib/context.ts";
   import { formatMinutes } from "@headstart/core";
-  import { fromInputs, plural } from "$lib/format.ts";
-  import { markLookaheadDone } from "$lib/lookahead.ts";
+  import { fromInputs, plural } from "#lib/format.ts";
+  import { markLookaheadDone } from "#lib/lookahead.ts";
   import PlannerBoard from "./planner/PlannerBoard.svelte";
 
   let { onClose }: { onClose: () => void } = $props();

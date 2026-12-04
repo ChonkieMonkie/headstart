@@ -19,7 +19,7 @@
 <!-- The symbol bar above a field that holds LaTeX: each button puts the code in at the cursor. -->
 <script lang="ts">
   import { GREEK, MATH_COMMANDS, type MathCommand } from "@headstart/core";
-  import { insertSnippet, type TextField } from "$lib/mathInput.ts";
+  import { insertSnippet, type TextField } from "#lib/mathInput.ts";
 
   let { field, compact = false }: { field: () => TextField | undefined; compact?: boolean } = $props();
 

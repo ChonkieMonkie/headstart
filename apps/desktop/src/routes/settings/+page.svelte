@@ -16,9 +16,8 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
-<!-- Settings: session length, breaks, focus tools, reminders, calendars, the weekly look-ahead, theme, motion, your study buddy and app updates. Every change saves at once. -->
+<!-- Settings: session length, breaks, focus tools, reminders, calendars, the weekly goal and look-ahead, terms, theme, motion and app updates. Every change saves at once. -->
 <script lang="ts">
-  import { MASCOTS } from "@headstart/content";
   import {
     addCalendar,
     FOCUS_LENGTHS,
@@ -29,11 +28,10 @@
     type Settings,
     type Theme,
   } from "@headstart/core";
-  import { lookFor, Mascot, MASCOT_NAMES, MASCOT_TINTS } from "@headstart/ui";
-  import FocusToolsCard from "$lib/components/FocusToolsCard.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { useApp } from "$lib/context.ts";
-  import { testNotification } from "$lib/shell.ts";
+  import FocusToolsCard from "#lib/components/FocusToolsCard.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { useApp } from "#lib/context.ts";
+  import { testNotification } from "#lib/shell.ts";
 
   const { study, updater, calendars, apple } = useApp();
   const shortcut = /Mac/.test(navigator.userAgent) ? "⌥⇧H" : "Alt+Shift+H";
@@ -154,7 +152,20 @@
 
   const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   // Term starts: the same month and day every year.
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
   const monthGroups = [{ label: "", options: MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m })) }];
   const dateGroups = [{ label: "", options: Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: String(i + 1) })) }];
   async function setTermStart(index: number, part: "month" | "day", value: string): Promise<void> {
@@ -174,6 +185,16 @@
     await save({ termStarts: [...settings.termStarts, free], termStartsSet: true });
   }
   const dayGroups = [{ label: "", options: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ value: d, label: WEEKDAYS[d] ?? "" })) }];
+  // The weekly goal: study days, and a rest day unless all seven.
+  const goalGroups = [
+    { label: "", options: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: n === 1 ? "1 day a week" : `${n} days a week` })) },
+  ];
+  const restGroups = [
+    { label: "", options: [1, 2, 3, 4, 5, 6, 0].map((d) => ({ value: d, label: `${WEEKDAYS[d] ?? ""} off` })) },
+  ];
+  function setGoal(days: number): Promise<void> {
+    return save({ studyDays: days, restDay: days === 7 ? null : (settings.restDay ?? 0) });
+  }
   const timeGroups = $derived([
     {
       label: "",
@@ -483,6 +504,20 @@
   <h2 id="week-h">Weekly planning</h2>
   <div class="row">
     <div class="text">
+      <span class="name">Weekly goal</span>
+      <span class="hint">
+        A week is met when you study on this many days. A higher goal counts from this week, a lower one from next week.
+      </span>
+    </div>
+    <div class="control buttons sized wide">
+      <Select value={settings.studyDays} groups={goalGroups} label="Study days a week" onchange={(v) => setGoal(v)} />
+      {#if settings.studyDays < 7}
+        <Select value={settings.restDay ?? 0} groups={restGroups} label="Rest day" onchange={(v) => save({ restDay: v })} />
+      {/if}
+    </div>
+  </div>
+  <div class="row">
+    <div class="text">
       <span class="name" id="lookahead-label">Weekly look-ahead</span>
       <span class="hint">A two-minute look back at the week and a nudge to plan the next one. Off unless you want it.</span>
     </div>
@@ -505,7 +540,7 @@
         <span class="name">When</span>
         <span class="hint">A notification opens it. If you miss it, it waits on Today until the next evening.</span>
       </div>
-      <div class="control buttons">
+      <div class="control buttons sized">
         <Select value={settings.lookaheadDay} groups={dayGroups} label="Day" onchange={(v) => save({ lookaheadDay: v })} />
         <Select value={settings.lookaheadTime} groups={timeGroups} label="Time" onchange={(v) => save({ lookaheadTime: v })} />
       </div>
@@ -526,7 +561,7 @@
   {#each settings.termStarts as start, i (start)}
     <div class="row">
       <div class="text"><span class="name">Term {i + 1}</span></div>
-      <div class="control buttons">
+      <div class="control buttons sized">
         <Select value={start.slice(0, 2)} groups={monthGroups} label="Month of term {i + 1}" onchange={(v) => setTermStart(i, "month", v)} />
         <Select value={start.slice(3)} groups={dateGroups} label="Day of term {i + 1}" onchange={(v) => setTermStart(i, "day", v)} />
         {#if settings.termStarts.length > 1}
@@ -579,26 +614,6 @@
       />
     </div>
   </div>
-  <div class="row">
-    <div class="text">
-      <span class="name" id="buddy-label">Study buddy</span>
-      <span class="hint">Each one keeps its own outfit. Dress them up in the <a href="/collection">Collection</a>.</span>
-    </div>
-    <div class="control buddies" role="group" aria-labelledby="buddy-label">
-      {#each MASCOTS as m (m)}
-        <button
-          type="button"
-          class="buddy"
-          aria-pressed={study.mascot === m}
-          style:background={MASCOT_TINTS[m]}
-          onclick={() => study.chooseMascot(m)}
-        >
-          <Mascot look={lookFor(m, study.equippedOf(m), study.catalog)} size={56} still label="" />
-          <span>{MASCOT_NAMES[m]}</span>
-        </button>
-      {/each}
-    </div>
-  </div>
 </section>
 
 <section class="card" aria-labelledby="about-h">
@@ -606,7 +621,7 @@
   <div class="row">
     <div class="text">
       <span class="name">Updates</span>
-      <span class="hint">Headstart checks for updates when it starts and installs them when you say so.</span>
+      <span class="hint">Headstart checks for updates when it starts and every 6 hours, and installs them when you say so.</span>
     </div>
     <div class="control">
       {#if updater.status.kind === "available"}
@@ -710,10 +725,6 @@
     padding: 10px 0 4px;
   }
 
-  .hint a {
-    color: var(--hs-accent-strong);
-    font-weight: 700;
-  }
 
   .control {
     flex: 0 0 240px;
@@ -734,6 +745,21 @@
   .control.buttons {
     flex-basis: auto;
     flex-wrap: nowrap;
+  }
+
+  /* Two boxes side by side (month and day, day and time): wide enough for the longest choice. */
+  .control.sized :global(.select:first-child) {
+    flex: none;
+    width: 160px;
+  }
+
+  .control.sized :global(.select:nth-child(2)) {
+    flex: none;
+    width: 96px;
+  }
+
+  .control.sized.wide :global(.select:nth-child(2)) {
+    width: 170px;
   }
 
   .url {
@@ -894,30 +920,6 @@
     cursor: default;
   }
 
-  .buddies {
-    gap: 8px;
-  }
-
-  .buddy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    width: 76px;
-    padding: 6px 4px 8px;
-    border: 2px solid transparent;
-    border-radius: 14px;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--hs-ink);
-    cursor: pointer;
-  }
-
-  .buddy[aria-pressed="true"] {
-    border-color: var(--hs-accent);
-  }
-
   .primary,
   .secondary {
     min-height: 44px;
@@ -951,8 +953,7 @@
     font-weight: 700;
   }
 
-  button:focus-visible,
-  a:focus-visible {
+  button:focus-visible {
     outline: 3px solid var(--hs-accent);
     outline-offset: 2px;
   }

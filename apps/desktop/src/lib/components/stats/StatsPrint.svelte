@@ -25,7 +25,7 @@
   import Donut from "./Donut.svelte";
   import StackedBars from "./StackedBars.svelte";
   import TrendLine from "./TrendLine.svelte";
-  import { MODE_COLORS, MODE_LABELS } from "$lib/modes.ts";
+  import { MODE_COLORS, MODE_LABELS } from "#lib/modes.ts";
 
   let {
     report,

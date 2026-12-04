@@ -19,8 +19,8 @@
 <!-- Welcome back: shown on Today after a week or more without a session. Nothing about what was missed; the week's goal is halved and a crate waits. -->
 <script lang="ts">
   import { MASCOT_TINTS, Mascot } from "@headstart/ui";
-  import { plural } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
 

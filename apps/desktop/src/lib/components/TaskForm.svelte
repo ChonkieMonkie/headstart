@@ -24,8 +24,8 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createTask, formatMinutes, MAX_TASK_SESSIONS, type Task, type TaskSize, updateTask } from "@headstart/core";
-  import { shortDate } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { shortDate } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import DatePicker from "./DatePicker.svelte";
 
   let {

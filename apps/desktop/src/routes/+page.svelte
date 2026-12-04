@@ -18,8 +18,8 @@
 
 <!-- Today: what is up next, how the day is going and the day's plan. -->
 <script lang="ts">
-  import { CRATE_INFO } from "$lib/crateArt.ts";
-  import MathText from "$lib/components/MathText.svelte";
+  import { CRATE_INFO } from "#lib/crateArt.ts";
+  import MathText from "#lib/components/MathText.svelte";
   import {
     type BlockView,
     cancelPlan,
@@ -32,20 +32,20 @@
     TIMER_PRESETS,
   } from "@headstart/core";
   import { courseColor, Mascot, MASCOT_TINTS } from "@headstart/ui";
-  import BuddyPicker from "$lib/components/BuddyPicker.svelte";
-  import CourseName from "$lib/components/CourseName.svelte";
-  import ParkedThoughts from "$lib/components/ParkedThoughts.svelte";
-  import PlaqueNews from "$lib/components/PlaqueNews.svelte";
-  import WeekCard from "$lib/components/WeekCard.svelte";
-  import WelcomeBack from "$lib/components/WelcomeBack.svelte";
-  import CalendarAccessCard from "$lib/components/CalendarAccessCard.svelte";
-  import PlanForm from "$lib/components/PlanForm.svelte";
-  import ReviewsCard from "$lib/components/ReviewsCard.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { taskGroups } from "$lib/options.ts";
-  import { useApp } from "$lib/context.ts";
-  import { clockTime, dayLabel, examLabel, plural } from "$lib/format.ts";
-  import { lookaheadDue } from "$lib/lookahead.ts";
+  import BuddyPicker from "#lib/components/BuddyPicker.svelte";
+  import CourseName from "#lib/components/CourseName.svelte";
+  import ParkedThoughts from "#lib/components/ParkedThoughts.svelte";
+  import PlaqueNews from "#lib/components/PlaqueNews.svelte";
+  import WeekCard from "#lib/components/WeekCard.svelte";
+  import WelcomeBack from "#lib/components/WelcomeBack.svelte";
+  import CalendarAccessCard from "#lib/components/CalendarAccessCard.svelte";
+  import PlanForm from "#lib/components/PlanForm.svelte";
+  import ReviewsCard from "#lib/components/ReviewsCard.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { taskGroups } from "#lib/options.ts";
+  import { useApp } from "#lib/context.ts";
+  import { clockTime, dayLabel, examLabel, plural } from "#lib/format.ts";
+  import { lookaheadDue } from "#lib/lookahead.ts";
 
   const { study, apple } = useApp();
   const shortcut = /Mac/.test(navigator.userAgent) ? "⌥⇧H" : "Alt+Shift+H";

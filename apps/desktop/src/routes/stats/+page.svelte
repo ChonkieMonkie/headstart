@@ -25,16 +25,16 @@
 <script lang="ts">
   import { daysUntil, formatMinutes, localDayKey, type StatsPreset, startOfDay } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
-  import DatePicker from "$lib/components/DatePicker.svelte";
-  import YourWeeks from "$lib/components/YourWeeks.svelte";
-  import Donut from "$lib/components/stats/Donut.svelte";
-  import StackedBars from "$lib/components/stats/StackedBars.svelte";
-  import StatsPrint from "$lib/components/stats/StatsPrint.svelte";
-  import TrendLine from "$lib/components/stats/TrendLine.svelte";
-  import { useApp } from "$lib/context.ts";
-  import { examLabel, plural, shortDate, weekdayOf } from "$lib/format.ts";
-  import { MODE_COLORS, MODE_LABELS } from "$lib/modes.ts";
-  import { printPage, saveExport } from "$lib/shell.ts";
+  import DatePicker from "#lib/components/DatePicker.svelte";
+  import YourWeeks from "#lib/components/YourWeeks.svelte";
+  import Donut from "#lib/components/stats/Donut.svelte";
+  import StackedBars from "#lib/components/stats/StackedBars.svelte";
+  import StatsPrint from "#lib/components/stats/StatsPrint.svelte";
+  import TrendLine from "#lib/components/stats/TrendLine.svelte";
+  import { useApp } from "#lib/context.ts";
+  import { examLabel, plural, shortDate, weekdayOf } from "#lib/format.ts";
+  import { MODE_COLORS, MODE_LABELS } from "#lib/modes.ts";
+  import { printPage, saveExport } from "#lib/shell.ts";
   import { exportName } from "@headstart/core";
 
   const { study } = useApp();

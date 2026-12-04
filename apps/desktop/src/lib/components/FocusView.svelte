@@ -20,12 +20,12 @@
 <script lang="ts">
   import MathText from "./MathText.svelte";
   import { formatDuration, WORK_MODES, type WorkMode } from "@headstart/core";
-  import { MODE_LABELS } from "$lib/modes.ts";
-  import { taskGroups } from "$lib/options.ts";
+  import { MODE_LABELS } from "#lib/modes.ts";
+  import { taskGroups } from "#lib/options.ts";
   import { Mascot } from "@headstart/ui";
-  import type { Study } from "$lib/study.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import CourseName from "./CourseName.svelte";
-  import { dragRow, type Drop, KeyboardMove } from "$lib/reorder.svelte.ts";
+  import { dragRow, type Drop, KeyboardMove } from "#lib/reorder.svelte.ts";
   import DragHandle from "./DragHandle.svelte";
   import Select from "./Select.svelte";
   import HoldButton from "./HoldButton.svelte";

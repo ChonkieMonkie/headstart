@@ -17,8 +17,13 @@
 import { rewardRules as rules } from "@headstart/content";
 import { describe, expect, it } from "vitest";
 import {
+  insightForLevel,
+  insightForLevels,
+  insightTotalForLevel,
   isOnTime,
   levelInfo,
+  oldLevelFor,
+  oldRuleInsight,
   recallEarnsBonus,
   scoreSession,
   totalXpForLevel,
@@ -28,11 +33,56 @@ import {
 const MINUTE = 60_000;
 const PLAN = Date.UTC(2026, 10, 3, 9, 0);
 
+describe("Insight for levels", () => {
+  it("is never less than the rule before v1.0 paid for the same XP", () => {
+    for (let xp = 0; xp <= 400_000; xp += 37) {
+      const paid = insightTotalForLevel(levelInfo(xp, rules).level, rules);
+      expect(paid).toBeGreaterThanOrEqual(oldRuleInsight(xp, rules));
+    }
+  });
+
+  it("pays something for every level, more as levels get longer", () => {
+    expect(insightForLevel(1, rules)).toBe(0);
+    for (let level = 2; level <= 120; level++) {
+      expect(insightForLevel(level, rules)).toBeGreaterThan(0);
+    }
+    expect(insightForLevel(100, rules)).toBeGreaterThan(insightForLevel(20, rules));
+  });
+
+  it("adds up across levels", () => {
+    expect(insightForLevels(1, 10, rules)).toBe(insightTotalForLevel(10, rules));
+    expect(insightForLevels(4, 9, rules)).toBe(
+      insightTotalForLevel(9, rules) - insightTotalForLevel(4, rules),
+    );
+    expect(insightForLevels(9, 9, rules)).toBe(0);
+  });
+
+  it("knows the level XP had before v1.0", () => {
+    expect(oldLevelFor(0, rules)).toBe(1);
+    expect(oldLevelFor(99, rules)).toBe(1);
+    expect(oldLevelFor(100, rules)).toBe(2);
+    expect(oldLevelFor(140_380, rules)).toBe(30);
+  });
+
+  it("gives about what old level 30 gave at level 100", () => {
+    expect(oldRuleInsight(140_380, rules)).toBe(2900);
+    const total = insightTotalForLevel(100, rules);
+    expect(total).toBeGreaterThanOrEqual(2900);
+    expect(total).toBeLessThan(3000);
+  });
+});
+
 describe("levels", () => {
-  it("follow the 100 × n^1.4 curve, rounded to tens", () => {
-    expect(xpToNextLevel(1, rules)).toBe(100);
-    expect(xpToNextLevel(2, rules)).toBe(260);
-    expect(xpToNextLevel(10, rules)).toBe(2510);
+  it("follow the 23.1 × n^1.05 curve, rounded to tens", () => {
+    expect(xpToNextLevel(1, rules)).toBe(20);
+    expect(xpToNextLevel(2, rules)).toBe(50);
+    expect(xpToNextLevel(10, rules)).toBe(260);
+    expect(xpToNextLevel(99, rules)).toBe(2880);
+  });
+
+  it("reach level 100 with the XP that level 30 took before v1.0", () => {
+    expect(totalXpForLevel(100, rules)).toBe(140_380);
+    expect(levelInfo(140_379, rules).level).toBe(99);
   });
 
   it("get steadily more expensive", () => {
@@ -45,11 +95,11 @@ describe("levels", () => {
     expect(levelInfo(0, rules)).toEqual({
       level: 1,
       xpIntoLevel: 0,
-      xpForNextLevel: 100,
+      xpForNextLevel: 20,
       totalXp: 0,
     });
-    expect(levelInfo(99, rules).level).toBe(1);
-    expect(levelInfo(100, rules)).toMatchObject({ level: 2, xpIntoLevel: 0 });
+    expect(levelInfo(19, rules).level).toBe(1);
+    expect(levelInfo(20, rules)).toMatchObject({ level: 2, xpIntoLevel: 0 });
     for (const level of [2, 5, 20, 50]) {
       const total = totalXpForLevel(level, rules);
       expect(levelInfo(total, rules)).toMatchObject({ level, xpIntoLevel: 0 });

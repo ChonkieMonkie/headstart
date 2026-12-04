@@ -57,6 +57,7 @@
   --hs-on-gold: #1b2236;
   --hs-chart: #8f84e6;
   --hs-backdrop: rgb(27 34 54 / 0.35);
+  --hs-tooltip: #1b2236;
   --hs-shadow-pop: 0 12px 32px rgb(27 34 54 / 0.22);
   --hs-shadow-dialog: 0 18px 48px rgb(27 34 54 / 0.25);
   --hs-mascot-shadow: #1b2236;
@@ -147,6 +148,7 @@
   --hs-gold-soft: #3d2c12;
   --hs-chart: #8f84e6;
   --hs-backdrop: rgb(0 0 0 / 0.6);
+  --hs-tooltip: #2e3138;
   --hs-shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
   --hs-shadow-dialog: 0 18px 48px rgb(0 0 0 / 0.55);
   --hs-mascot-shadow: #000000;

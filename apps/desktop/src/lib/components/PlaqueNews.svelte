@@ -18,9 +18,9 @@
 
 <!-- Rows that tell about plaque tiers earned just now: on Session complete, and on Today for the ones earned elsewhere. -->
 <script lang="ts">
-  import { plural } from "$lib/format.ts";
-  import { plaqueCard, plaqueTitle, tierWords } from "$lib/plaques.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural } from "#lib/format.ts";
+  import { plaqueCard, plaqueTitle, tierWords } from "#lib/plaques.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import Plaque from "./Plaque.svelte";
 
   let { study, limit = 3, dark = false }: { study: Study; limit?: number; dark?: boolean } = $props();

@@ -19,9 +19,9 @@
 <!-- Parked thoughts on Today: what was written down during sessions, waiting to be dealt with. They belong to no course. -->
 <script lang="ts">
   import { daysBetween, localDayKey, type Thought } from "@headstart/core";
-  import { plural, weekdayOf } from "$lib/format.ts";
-  import { taskGroups } from "$lib/options.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural, weekdayOf } from "#lib/format.ts";
+  import { taskGroups } from "#lib/options.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import MathText from "./MathText.svelte";
   import Select from "./Select.svelte";
 

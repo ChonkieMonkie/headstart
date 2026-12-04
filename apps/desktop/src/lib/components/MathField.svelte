@@ -22,8 +22,8 @@
 -->
 <script lang="ts">
   import { type MathCommand, splitMath, suggestCommands } from "@headstart/core";
-  import { ensureKatex, math, renderTex } from "$lib/math.svelte.ts";
-  import { insertSnippet, type TextField, typedCommand } from "$lib/mathInput.ts";
+  import { ensureKatex, math, renderTex } from "#lib/math.svelte.ts";
+  import { insertSnippet, type TextField, typedCommand } from "#lib/mathInput.ts";
   import MathText from "./MathText.svelte";
   import MathToolbar from "./MathToolbar.svelte";
 

@@ -21,10 +21,10 @@
   import MathText from "./MathText.svelte";
   import { untrack } from "svelte";
   import { localDayKey, planSession } from "@headstart/core";
-  import { fromInputs, toTimeInput } from "$lib/format.ts";
-  import { taskGroups } from "$lib/options.ts";
-  import { dragRow, type Drop, KeyboardMove } from "$lib/reorder.svelte.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { fromInputs, toTimeInput } from "#lib/format.ts";
+  import { taskGroups } from "#lib/options.ts";
+  import { dragRow, type Drop, KeyboardMove } from "#lib/reorder.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import DatePicker from "./DatePicker.svelte";
   import DragHandle from "./DragHandle.svelte";
   import Select from "./Select.svelte";

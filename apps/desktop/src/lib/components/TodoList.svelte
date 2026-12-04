@@ -25,9 +25,9 @@
   import MathField from "./MathField.svelte";
   import MathText from "./MathText.svelte";
   import type { Todo } from "@headstart/core";
-  import { clockTime, shortDate } from "$lib/format.ts";
-  import { dragRow, type Drop, KeyboardMove } from "$lib/reorder.svelte.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { clockTime, shortDate } from "#lib/format.ts";
+  import { dragRow, type Drop, KeyboardMove } from "#lib/reorder.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import DragHandle from "./DragHandle.svelte";
   import Select from "./Select.svelte";
 

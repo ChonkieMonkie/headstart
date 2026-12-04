@@ -25,7 +25,7 @@
   import { CRATE_TYPES, type CrateType, items, type Item, sets, SLOTS } from "@headstart/content";
   import { developer } from "@headstart/core";
   import { COVERS, coverStage, lookFor, Mascot, MASCOT_TINTS, rarityColors } from "@headstart/ui";
-  import type { Study } from "$lib/study.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import Select from "./Select.svelte";
 
   let { study, open = $bindable(false) }: { study: Study; open?: boolean } = $props();

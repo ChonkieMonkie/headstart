@@ -21,7 +21,7 @@
   import { untrack } from "svelte";
   import { COURSE_COLORS, type Course, createCourse, localDayKey, updateCourse } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
-  import type { Study } from "$lib/study.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import DatePicker from "./DatePicker.svelte";
 
   let { study, course = null, onDone }: { study: Study; course?: Course | null; onDone: () => void } =

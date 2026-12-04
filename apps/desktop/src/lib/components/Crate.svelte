@@ -25,7 +25,7 @@
 -->
 <script lang="ts">
   import type { CrateType } from "@headstart/content";
-  import { crateSvg } from "$lib/crateArt.ts";
+  import { crateSvg } from "#lib/crateArt.ts";
 
   let {
     type,

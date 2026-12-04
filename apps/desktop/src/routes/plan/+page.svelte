@@ -23,9 +23,9 @@
 -->
 <script lang="ts">
   import { localDayKey } from "@headstart/core";
-  import PlannerBoard from "$lib/components/planner/PlannerBoard.svelte";
-  import { useApp } from "$lib/context.ts";
-  import { fromInputs, plural } from "$lib/format.ts";
+  import PlannerBoard from "#lib/components/planner/PlannerBoard.svelte";
+  import { useApp } from "#lib/context.ts";
+  import { fromInputs, plural } from "#lib/format.ts";
 
   const { study, apple } = useApp();
   const MINUTE = 60_000;

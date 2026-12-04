@@ -19,7 +19,7 @@
 <!-- Park a thought, in the focus view: one line and Enter, and it waits for the break. T jumps to the field. -->
 <script lang="ts">
   import { MAX_THOUGHT_LENGTH } from "@headstart/core";
-  import type { Study } from "$lib/study.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import MathText from "./MathText.svelte";
 
   let { study }: { study: Study } = $props();

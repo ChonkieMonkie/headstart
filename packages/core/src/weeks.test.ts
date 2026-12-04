@@ -28,7 +28,7 @@ import {
 import { StudyEngine } from "./engine.ts";
 import { defaultContext } from "./index.ts";
 import { plaqueStandings, plaquesToEarn } from "./plaques.ts";
-import { insightForLevel, rankFor } from "./rewards.ts";
+import { insightForLevel, insightForLevels, rankFor } from "./rewards.ts";
 import { reflectionWeek, weekOf, weekStanding } from "./weeks.ts";
 
 const MINUTE = 60_000;
@@ -243,16 +243,20 @@ describe("reflections", () => {
 describe("levels", () => {
   it("pays Insight for each new level, worked out from the XP", async () => {
     const t = await setup();
-    expect(insightForLevel(2, defaultContext.rewards)).toBe(30);
-    expect(insightForLevel(8, defaultContext.rewards)).toBe(60);
-    // 13 XP a session (10 for the time, 3 for no distractions): level 2 at 100 XP.
-    for (let i = 0; i < 7; i++) await t.study(i);
-    expect(t.engine.state.xp).toBe(91);
+    const rules = defaultContext.rewards;
+    // 13 XP a session (10 for the time, 3 for no distractions): level 2 at 20 XP.
+    await t.study(0);
+    expect(t.engine.state.xp).toBe(13);
     expect(t.engine.state.stardust).toBe(0);
-    await t.study(7);
-    expect(t.engine.state.xp).toBe(104);
-    expect(t.engine.state.stardust).toBe(30);
+    await t.study(1);
+    expect(t.engine.state.xp).toBe(26);
+    expect(t.engine.state.stardust).toBe(insightForLevel(2, rules));
     expect(t.engine.state.levelPaid).toBe(2);
+    for (let i = 2; i < 8; i++) await t.study(i);
+    // 104 XP: the rule before v1.0 paid 30 here (old level 2 at 100 XP).
+    expect(t.engine.state.xp).toBe(104);
+    expect(t.engine.state.stardust).toBeGreaterThanOrEqual(30);
+    expect(t.engine.state.stardust).toBe(insightForLevels(1, t.engine.state.levelPaid, rules));
   });
 
   it("names the rank of a level", () => {

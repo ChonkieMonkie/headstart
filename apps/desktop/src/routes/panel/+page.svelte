@@ -18,7 +18,7 @@
 
 <!-- The tray panel window. It renders a snapshot from the main window and sends actions back; it never touches the database. -->
 <script lang="ts">
-  import MathText from "$lib/components/MathText.svelte";
+  import MathText from "#lib/components/MathText.svelte";
   import { items } from "@headstart/content";
   import { formatDuration, formatMinutes } from "@headstart/core";
   import { lookFor, Mascot } from "@headstart/ui";
@@ -33,8 +33,8 @@
     requestPanelSnapshot,
     sendAction,
     type TrayAction,
-  } from "$lib/shell.ts";
-  import { inTauri } from "$lib/tauri.ts";
+  } from "#lib/shell.ts";
+  import { inTauri } from "#lib/tauri.ts";
 
   let snapshot = $state<PanelSnapshot | null>(null);
   let now = $state(Date.now());

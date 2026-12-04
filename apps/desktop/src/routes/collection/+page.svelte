@@ -16,7 +16,10 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
-<!-- Collection: dress up the mascot, browse every item (and craft missing ones with Insight) and follow the sets. -->
+<!--
+  Collection: the wardrobe (dress up the mascot, browse every item it can wear and
+  craft missing ones with Insight), the sets and the plaque wall.
+-->
 <script lang="ts">
   import { ITEM_RARITIES, type Item, MASCOTS, type Slot, SLOTS } from "@headstart/content";
   import { craftBlocker, itemFits } from "@headstart/core";
@@ -36,18 +39,17 @@
     itemsToNextStage,
     renderCover,
   } from "@headstart/ui";
-  import BuddyPicker from "$lib/components/BuddyPicker.svelte";
+  import BuddyPicker from "#lib/components/BuddyPicker.svelte";
   import { page } from "$app/state";
-  import LazyMascot from "$lib/components/LazyMascot.svelte";
-  import PlaqueWall from "$lib/components/PlaqueWall.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { useApp } from "$lib/context.ts";
+  import LazyMascot from "#lib/components/LazyMascot.svelte";
+  import PlaqueWall from "#lib/components/PlaqueWall.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { useApp } from "#lib/context.ts";
 
   const { study } = useApp();
 
   const TABS = [
     ["wardrobe", "Wardrobe"],
-    ["items", "All items"],
     ["sets", "Sets"],
     ["plaques", "Plaques"],
   ] as const;
@@ -72,7 +74,9 @@
   let tab = $state<Tab>(TABS.some(([id]) => id === asked) ? (asked as Tab) : "wardrobe");
   let mood = $state<Mood>("idle");
   let slotFilter = $state<Slot | "all">("all");
-  let found = $state<"all" | "found" | "missing">("all");
+  /** What the wardrobe shows: what you have (the default), everything, or only what is missing. */
+  let found = $state<"found" | "all" | "missing">("found");
+  let sortBy = $state<"rarity" | "name" | "recent">("rarity");
   let selectedId = $state<string | null>(null);
   let message = $state<string | null>(null);
 
@@ -80,22 +84,41 @@
   const equipped = $derived(mascot ? study.equippedOf(mascot) : {});
   const stardust = $derived(study.summary?.stardust ?? 0);
 
+  /** The catalogue once per change, not once per card (it filters about 1,000 items). */
+  const catalog = $derived(study.catalog);
   const sorted = $derived(
-    [...study.catalog].sort(
+    [...catalog].sort(
       (a, b) =>
         SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) ||
         ITEM_RARITIES.indexOf(a.rarity) - ITEM_RARITIES.indexOf(b.rarity) ||
         a.name.localeCompare(b.name),
     ),
   );
+  /** Items the chosen mascot can wear. Retired items stay hidden until found; backgrounds always show. */
+  const wearableItems = $derived(
+    sorted.filter(
+      (item) =>
+        (!mascot || itemFits(item, mascot)) &&
+        (item.dropsFromCrates !== false || item.slot === "background" || study.owned(item.id) > 0),
+    ),
+  );
+  /** How many the user has per slot, for the slot menu. */
+  const ownedCount = $derived.by(() => {
+    const counts = new Map<Slot | "all", number>([["all", 0]]);
+    for (const item of wearableItems) {
+      if (study.owned(item.id) === 0) continue;
+      counts.set(item.slot, (counts.get(item.slot) ?? 0) + 1);
+      counts.set("all", (counts.get("all") ?? 0) + 1);
+    }
+    return counts;
+  });
   const shown = $derived(
-    sorted.filter((item) => {
+    wearableItems.filter((item) => {
       if (slotFilter !== "all" && item.slot !== slotFilter) return false;
       const owned = study.owned(item.id) > 0;
       if (found === "found") return owned;
       if (found === "missing") return !owned;
-      // Retired items stay hidden until found; backgrounds never drop but always show.
-      return item.dropsFromCrates !== false || item.slot === "background" || owned;
+      return true;
     }),
   );
   const selected = $derived(study.item(selectedId));
@@ -119,7 +142,20 @@
     }
     return map;
   });
-  /** The cards to show: one per design among the shown items, led by a found colourway if there is one. */
+  /** Whether the mascot wears this item now (a starter skin counts when no skin is picked). */
+  const isWorn = (item: Item) =>
+    equipped[item.slot] === item.id || (item.slot === "skin" && !equipped.skin && item.starter === true);
+  const foundAt = (item: Item) => study.state?.foundAt.get(item.id) ?? -1;
+  const SORTS = {
+    rarity: (a: Item, b: Item) =>
+      ITEM_RARITIES.indexOf(b.rarity) - ITEM_RARITIES.indexOf(a.rarity) || a.name.localeCompare(b.name),
+    name: (a: Item, b: Item) => a.name.localeCompare(b.name),
+    recent: (a: Item, b: Item) => foundAt(b) - foundAt(a) || a.name.localeCompare(b.name),
+  };
+  /**
+   * The cards to show: one per design among the shown items, led by the worn
+   * colourway, else a found one. Sorted by the lead.
+   */
   const cards = $derived.by(() => {
     const seen = new Map<string, Item[]>();
     for (const item of shown) {
@@ -128,21 +164,17 @@
       if (list) list.push(item);
       else seen.set(key, [item]);
     }
-    return [...seen].map(([key, items]) => ({
-      key,
-      lead: items.find((i) => study.owned(i.id) > 0) ?? items[0]!,
-      all: colourways.get(key) ?? items,
-    }));
+    return [...seen]
+      .map(([key, items]) => {
+        const lead = items.find(isWorn) ?? items.find((i) => study.owned(i.id) > 0) ?? items[0]!;
+        const all = colourways.get(key) ?? items;
+        return { key, lead, all, worn: all.some(isWorn) };
+      })
+      .sort((a, b) => SORTS[sortBy](a.lead, b.lead));
   });
   const selectedWays = $derived(selected ? (colourways.get(designKey(selected)) ?? [selected]) : []);
   const colourOf = (item: Item) => ("colors" in item.art ? (item.art.colors[0] ?? "#C9CED8") : (item.art as { body: string }).body);
-  const backgroundOf = (setId: string) => study.catalog.find((i) => i.slot === "background" && i.set === setId) ?? null;
-
-  /** Owned items for one slot that the current mascot can wear. */
-  function wearable(slot: Slot): Item[] {
-    if (!mascot) return [];
-    return sorted.filter((item) => item.slot === slot && study.owned(item.id) > 0 && itemFits(item, mascot));
-  }
+  const backgroundOf = (setId: string) => catalog.find((i) => i.slot === "background" && i.set === setId) ?? null;
 
   function fitsLabel(item: Item): string | null {
     if (!item.fits) return null;
@@ -151,13 +183,37 @@
   }
 
   function preview(item: Item) {
-    return itemPreview(item, previewSpecies(item, mascot ?? "maple"), study.catalog);
+    return itemPreview(item, previewSpecies(item, mascot ?? "maple"), catalog);
   }
 
   async function equip(slot: Slot, itemId: string | null): Promise<void> {
     if (!mascot) return;
     message = await study.equip(mascot, slot, itemId);
   }
+
+  /** The outfit with one slot empty, for the None card. */
+  function without(slot: Slot): Partial<Record<Slot, string>> {
+    const rest = { ...equipped };
+    delete rest[slot];
+    return rest;
+  }
+
+  /** A click on a card shows it in the detail, and puts on an item you have. */
+  function pick(item: Item): void {
+    selectedId = item.id;
+    if (study.owned(item.id) > 0 && mascot && itemFits(item, mascot) && !isWorn(item)) equip(item.slot, item.id);
+  }
+
+  const SLOT_EMPTY: Record<Slot, string> = {
+    skin: "No other skins yet",
+    head: "No hats yet",
+    face: "No glasses yet",
+    outfit: "No outfits yet",
+    held: "Nothing to hold yet",
+    aura: "No auras yet",
+    background: "No backgrounds yet",
+  };
+  const waiting = $derived(study.summary?.cratesWaiting ?? 0);
 
   async function craft(item: Item): Promise<void> {
     const reason = await study.craft(item.id);
@@ -214,7 +270,7 @@
     {:else}
       <section class="card stagebox" aria-label="{MASCOT_NAMES[mascot]} preview">
         <div class="preview" style:background={MASCOT_TINTS[mascot]}>
-          <Mascot look={study.look} {mood} size={280} />
+          <Mascot look={study.look} {mood} size={220} />
         </div>
         <div class="group">
           <h2>Mascot</h2>
@@ -239,167 +295,187 @@
         </div>
       </section>
 
-      <section class="card slots" aria-label="What {MASCOT_NAMES[mascot]} wears">
-        {#each SLOTS as slot (slot)}
-          {@const options = wearable(slot)}
-          <div class="slot">
-            <div class="slot-head">
-              <h2>{SLOT_INFO[slot].title}</h2>
-              <p class="note">{SLOT_INFO[slot].note}</p>
-            </div>
-            <div class="chips">
-              {#if slot !== "skin"}
-                <button type="button" class="chip" aria-pressed={!equipped[slot]} onclick={() => equip(slot, null)}>None</button>
-              {/if}
-              {#each options as item (item.id)}
-                <button
-                  type="button"
-                  class="chip"
-                  aria-pressed={equipped[slot] === item.id || (slot === "skin" && !equipped.skin && item.starter)}
-                  onclick={() => equip(slot, item.id)}
-                >
-                  <span class="dot" style:background={rarityColors[item.rarity].dot} aria-hidden="true"></span>
-                  {item.name}
-                  <span class="rarity" style:color={rarityColors[item.rarity].fg} style:background={rarityColors[item.rarity].bg}>
-                    {RARITY_LABEL[item.rarity]}
-                  </span>
-                </button>
-              {/each}
-              {#if options.length === 0 && slot !== "skin"}
-                <p class="note">Nothing yet. Open crates to find some.</p>
-              {/if}
-            </div>
-          </div>
-        {/each}
-      </section>
-    {/if}
-  </div>
-{:else if tab === "items"}
-  <div class="items" role="tabpanel" id="panel-items" aria-labelledby="tab-items">
-    <div class="filters">
-      <div class="chips" role="group" aria-label="Slot">
-        <button type="button" class="chip" aria-pressed={slotFilter === "all"} onclick={() => (slotFilter = "all")}>All</button>
-        {#each SLOTS as slot (slot)}
-          <button type="button" class="chip" aria-pressed={slotFilter === slot} onclick={() => (slotFilter = slot)}>
-            {SLOT_INFO[slot].plural}
-          </button>
-        {/each}
-      </div>
-      <div class="show">
-        <span id="show-label">Show</span>
-        <Select
-          bind:value={found}
-          id="show-select"
-          label="Show"
-          groups={[{ label: "", options: [
-            { value: "all", label: "Everything" },
-            { value: "found", label: "Found" },
-            { value: "missing", label: "Not found yet" },
-          ] }]}
-        />
-      </div>
-    </div>
-
-    <div class="browse">
-      <ul class="grid" aria-label="Items">
-        {#each cards as card (card.key)}
-          {@const item = card.lead}
-          {@const owned = study.owned(item.id) > 0}
-          <li>
+      <div class="closet">
+        <div class="slot-menu" role="group" aria-label="Slot">
+          {#each [["all", "All"], ...SLOTS.map((slot) => [slot, SLOT_INFO[slot].plural])] as [id, name] (id)}
+            {@const n = ownedCount.get(id as Slot | "all") ?? 0}
             <button
               type="button"
-              class="item"
-              class:exotic={item.rarity === "exotic"}
-              aria-pressed={card.all.some((i) => i.id === selectedId)}
-              style:border-bottom-color={rarityColors[item.rarity].dot}
-              onclick={() => (selectedId = item.id)}
+              class="slot-tab"
+              class:empty={n === 0}
+              aria-pressed={slotFilter === id}
+              onclick={() => {
+                slotFilter = id as Slot | "all";
+                selectedId = null;
+              }}
             >
-              <span class="thumb" style:background={owned ? MASCOT_TINTS[previewSpecies(item, mascot ?? "maple")] : "var(--hs-neutral-soft)"}>
-                <LazyMascot look={preview(item)} size={96} grey={!owned} />
-              </span>
-              <span class="item-name">{item.name}</span>
-              <span class="item-rarity" style:color={rarityColors[item.rarity].fg}>
-                {RARITY_LABEL[item.rarity]}{owned ? "" : " · not found"}
-              </span>
-              {#if card.all.length > 1}
-                {@const got = card.all.filter((i) => study.owned(i.id) > 0).length}
-                <span class="ways" aria-label="{got} of {card.all.length} colourways found">
-                  {#each card.all as way (way.id)}
-                    <span class="way" class:got={study.owned(way.id) > 0} style:--way={colourOf(way)}></span>
-                  {/each}
-                </span>
-              {/if}
+              {name} <span class="slot-count" aria-label="{n} found">{n}</span>
             </button>
-          </li>
-        {/each}
-      </ul>
+          {/each}
+        </div>
 
-      <aside class="card detail" aria-live="polite">
+        <div class="toolbar">
+          <span class="label" id="show-label">Show</span>
+          <div class="segments" role="group" aria-labelledby="show-label">
+            {#each [["found", "What I have"], ["all", "Everything"], ["missing", "Not found yet"]] as const as [value, name] (value)}
+              <button type="button" class="segment" aria-pressed={found === value} onclick={() => (found = value)}>{name}</button>
+            {/each}
+          </div>
+          <span class="sort">
+            <span class="label" id="sort-label">Sort</span>
+            <Select
+              bind:value={sortBy}
+              id="sort-select"
+              label="Sort"
+              groups={[{ label: "", options: [
+                { value: "rarity", label: "Rarest first" },
+                { value: "name", label: "Name" },
+                { value: "recent", label: "Recently found" },
+              ] }]}
+            />
+          </span>
+        </div>
+
+        <div class="browse">
+          {#if cards.length === 0}
+            <div class="card empty-slot">
+              <h2>
+                {#if found === "missing"}You have found them all{:else if slotFilter === "all"}Nothing here yet{:else}{SLOT_EMPTY[slotFilter]}{/if}
+              </h2>
+              <p class="note">
+                {#if found === "missing"}
+                  Every item {MASCOT_NAMES[mascot]} can wear here is in your collection.
+                {:else if slotFilter === "background"}
+                  Each set gives its background when it is finished.
+                {:else}
+                  Items come from crates, which you earn by studying.{waiting > 0 ? ` You have ${waiting} waiting.` : ""}
+                {/if}
+              </p>
+              <div class="chips">
+                {#if waiting > 0 && found !== "missing"}<a class="primary as-link" href="/crates">Open your crates</a>{/if}
+                {#if found !== "all"}<button type="button" class="chip" onclick={() => (found = "all")}>Show everything</button>{/if}
+              </div>
+            </div>
+          {:else}
+            <ul class="grid" aria-label="Items">
+              {#if slotFilter !== "all" && slotFilter !== "skin" && found !== "missing"}
+                <li>
+                  <button
+                    type="button"
+                    class="item none"
+                    class:worn={!equipped[slotFilter]}
+                    aria-pressed={!equipped[slotFilter]}
+                    onclick={() => equip(slotFilter as Slot, null)}
+                  >
+                    {#if !equipped[slotFilter]}<span class="wearing">Wearing</span>{/if}
+                    <span class="thumb none-thumb"><LazyMascot look={lookFor(mascot, without(slotFilter), catalog)} size={96} /></span>
+                    <span class="item-name">None</span>
+                    <span class="item-rarity muted">Take it off</span>
+                  </button>
+                </li>
+              {/if}
+              {#each cards as card (card.key)}
+                {@const item = card.lead}
+                {@const owned = study.owned(item.id) > 0}
+                <li>
+                  <button
+                    type="button"
+                    class="item"
+                    class:exotic={item.rarity === "exotic"}
+                    class:worn={card.worn}
+                    class:picked={card.all.some((i) => i.id === selectedId)}
+                    aria-pressed={card.worn}
+                    aria-label="{item.name}, {RARITY_LABEL[item.rarity]}{owned ? "" : ", not found yet"}{card.worn ? ", wearing" : ""}"
+                    style:border-bottom-color={rarityColors[item.rarity].dot}
+                    onclick={() => pick(item)}
+                  >
+                    {#if card.worn}<span class="wearing" aria-hidden="true">Wearing</span>{/if}
+                    <span class="thumb" style:background={owned ? MASCOT_TINTS[previewSpecies(item, mascot)] : "var(--hs-neutral-soft)"}>
+                      <LazyMascot look={preview(item)} size={96} grey={!owned} />
+                    </span>
+                    <span class="item-name">{item.name}</span>
+                    <span class="item-rarity" style:color={rarityColors[item.rarity].fg}>
+                      {RARITY_LABEL[item.rarity]}{owned ? "" : " · not found"}
+                    </span>
+                    {#if card.all.length > 1}
+                      {@const got = card.all.filter((i) => study.owned(i.id) > 0).length}
+                      <span class="ways" aria-hidden="true" title="{got} of {card.all.length} colourways found">
+                        {#each card.all as way (way.id)}
+                          <span class="way" class:got={study.owned(way.id) > 0} style:--way={colourOf(way)}></span>
+                        {/each}
+                      </span>
+                    {/if}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+
         {#if selected}
           {@const owned = study.owned(selected.id) > 0}
           {@const blocker = craftBlocker(selected, stardust, study.state?.inventory ?? new Map(), study.context.crates)}
           {@const set = study.setOf(selected)}
-          <div class="detail-art" style:background={MASCOT_TINTS[previewSpecies(selected, mascot ?? "maple")]}>
-            <Mascot look={preview(selected)} size={200} grey={!owned} />
-          </div>
-          <div class="tags">
-            <span class="rarity" style:color={rarityColors[selected.rarity].fg} style:background={rarityColors[selected.rarity].bg}>
-              {RARITY_LABEL[selected.rarity]}
-            </span>
-            <span class="tag">{SLOT_INFO[selected.slot].title}</span>
-            {#if fitsLabel(selected)}<span class="tag only">{fitsLabel(selected)}</span>{/if}
-            {#if selected.animated}<span class="tag">Animated</span>{/if}
-          </div>
-          <h2>{selected.name}</h2>
-          {#if selected.description}<p class="note">{selected.description}</p>{/if}
-          {#if selectedWays.length > 1}
-            <div class="chips" role="group" aria-label="Colourways">
-              {#each selectedWays as way (way.id)}
-                <button
-                  type="button"
-                  class="chip way-chip"
-                  aria-pressed={way.id === selected.id}
-                  onclick={() => (selectedId = way.id)}
-                >
-                  <span class="way" class:got={study.owned(way.id) > 0} style:--way={colourOf(way)} aria-hidden="true"></span>
-                  {way.name}
-                </button>
-              {/each}
+          <aside class="card detail" aria-label="{selected.name}">
+            <div class="detail-art" style:background={MASCOT_TINTS[previewSpecies(selected, mascot ?? "maple")]}>
+              <Mascot look={preview(selected)} size={200} grey={!owned} />
             </div>
-          {/if}
-          {#if set}<p class="note">Part of the <b>{set.set.name}</b> set, {set.owned} of {set.total} found.</p>{/if}
-          {#if owned}
-            <p class="have">In your collection</p>
-            {#if mascot && itemFits(selected, mascot)}
-              {#if equipped[selected.slot] === selected.id}
-                <p class="note">{MASCOT_NAMES[mascot]} is wearing it.</p>
-              {:else}
-                <button type="button" class="primary" onclick={() => equip(selected.slot, selected.id)}>
-                  Put it on {MASCOT_NAMES[mascot]}
-                </button>
-              {/if}
+            <div class="tags">
+              <span class="rarity" style:color={rarityColors[selected.rarity].fg} style:background={rarityColors[selected.rarity].bg}>
+                {RARITY_LABEL[selected.rarity]}
+              </span>
+              <span class="tag">{SLOT_INFO[selected.slot].title}</span>
+              {#if fitsLabel(selected)}<span class="tag only">{fitsLabel(selected)}</span>{/if}
+              {#if selected.animated}<span class="tag">Animated</span>{/if}
+            </div>
+            <h2>{selected.name}</h2>
+            {#if selected.description}<p class="note">{selected.description}</p>{/if}
+            {#if selectedWays.length > 1}
+              <div class="chips" role="group" aria-label="Colourways">
+                {#each selectedWays as way (way.id)}
+                  <button
+                    type="button"
+                    class="chip way-chip"
+                    aria-pressed={way.id === selected.id}
+                    onclick={() => (selectedId = way.id)}
+                  >
+                    <span class="way" class:got={study.owned(way.id) > 0} style:--way={colourOf(way)} aria-hidden="true"></span>
+                    {way.name}
+                  </button>
+                {/each}
+              </div>
             {/if}
-          {:else if selected.slot === "background"}
-            <p class="note">Given for finishing its set. It is never in crates and cannot be crafted.</p>
-          {:else if selected.grantOnly}
-            <p class="note">Exotic items are never in crates. They are only given, one by one.</p>
-          {:else if selected.craftable === false || selected.season}
-            <p class="note">Only found in crates. It cannot be crafted.</p>
-          {:else}
-            <button type="button" class="primary" disabled={blocker !== null} onclick={() => craft(selected)}>
-              Craft for {craftCost(selected)} <InsightIcon size={16} label="Insight" />
-            </button>
-            {#if blocker}<p class="note">{blocker}.</p>{/if}
-          {/if}
-        {:else}
-          <h2>Pick an item</h2>
-          <p class="note">
-            See where it belongs, put it on your mascot, or craft it with Insight if you have not found it yet.
-            Duplicates from crates turn into Insight.
-          </p>
+            {#if set}<p class="note">Part of the <b>{set.set.name}</b> set, {set.owned} of {set.total} found.</p>{/if}
+            {#if owned}
+              <p class="have">In your collection</p>
+              {#if mascot && itemFits(selected, mascot)}
+                {#if isWorn(selected)}
+                  <p class="note">{MASCOT_NAMES[mascot]} is wearing it.</p>
+                  {#if selected.slot !== "skin"}
+                    <button type="button" class="secondary" onclick={() => equip(selected.slot, null)}>Take it off</button>
+                  {/if}
+                {:else}
+                  <button type="button" class="primary" onclick={() => equip(selected.slot, selected.id)}>
+                    Put it on {MASCOT_NAMES[mascot]}
+                  </button>
+                {/if}
+              {/if}
+            {:else if selected.slot === "background"}
+              <p class="note">Given for finishing its set. It is never in crates and cannot be crafted.</p>
+            {:else if selected.grantOnly}
+              <p class="note">Exotic items are never in crates. They are only given, one by one.</p>
+            {:else if selected.craftable === false || selected.season}
+              <p class="note">Only found in crates. It cannot be crafted.</p>
+            {:else}
+              <button type="button" class="primary" disabled={blocker !== null} onclick={() => craft(selected)}>
+                Craft for {craftCost(selected)} <InsightIcon size={16} label="Insight" />
+              </button>
+              {#if blocker}<p class="note">{blocker}.</p>{/if}
+            {/if}
+          </aside>
         {/if}
-      </aside>
-    </div>
+        </div>
+      </div>
+    {/if}
   </div>
 {:else if tab === "sets"}
   <div class="sets" role="tabpanel" id="panel-sets" aria-labelledby="tab-sets">
@@ -578,6 +654,7 @@
     background: var(--hs-surface);
   }
 
+  /* The buddy on the left, the slot menu and the items on the right. */
   .wardrobe {
     display: flex;
     flex-wrap: wrap;
@@ -586,7 +663,10 @@
   }
 
   .stagebox {
-    flex: 1 1 320px;
+    flex: 1 1 260px;
+    max-width: 320px;
+    position: sticky;
+    top: 20px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -596,35 +676,135 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 320px;
+    height: 260px;
     border-radius: 16px;
+  }
+
+  .closet {
+    flex: 999 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .slot-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--hs-ground);
+  }
+
+  .slot-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 11px;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--hs-ink);
+    cursor: pointer;
+  }
+
+  .slot-tab.empty {
+    color: var(--hs-ink-subtle);
+  }
+
+  .slot-tab:hover {
+    background: var(--hs-surface);
+  }
+
+  .slot-tab[aria-pressed="true"] {
+    background: var(--hs-surface);
+    color: var(--hs-accent-strong);
+    box-shadow: 0 1px 2px rgb(27 34 54 / 0.12);
+  }
+
+  .slot-count {
+    font-size: 12px;
+    color: var(--hs-ink-subtle);
+  }
+
+  .slot-tab[aria-pressed="true"] .slot-count {
+    color: var(--hs-accent-strong);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--hs-ink-muted);
+  }
+
+  .segments {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--hs-ground);
+  }
+
+  .segment {
+    min-height: 34px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--hs-ink-muted);
+    cursor: pointer;
+  }
+
+  .segment[aria-pressed="true"] {
+    background: var(--hs-surface);
+    color: var(--hs-accent-strong);
+    box-shadow: 0 1px 2px rgb(27 34 54 / 0.12);
+  }
+
+  .sort {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sort :global(.select) {
+    width: 170px;
+  }
+
+  .slot-tab:focus-visible,
+  .segment:focus-visible,
+  .item:focus-visible {
+    outline: 3px solid var(--hs-accent);
+    outline-offset: 2px;
+  }
+
+  .empty-slot {
+    flex: 999 1 420px;
+    gap: 10px;
   }
 
   .group {
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  .slots {
-    flex: 999 1 460px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .slot {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .slot-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 10px;
   }
 
   .chips {
@@ -654,13 +834,6 @@
   .chip[aria-pressed="true"] {
     border-color: var(--hs-accent);
     background: var(--hs-pressed);
-  }
-
-  .dot {
-    width: 10px;
-    height: 10px;
-    flex: none;
-    border-radius: 999px;
   }
 
   .rarity,
@@ -697,22 +870,6 @@
     color: var(--hs-ink-subtle);
   }
 
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-
-  .show {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-  }
-
   /* The detail sits beside the grid, or above it when the window is narrow.
      With wrap-reverse the cross axis runs bottom to top, so flex-end means top. */
   .browse {
@@ -723,7 +880,7 @@
   }
 
   .grid {
-    flex: 999 1 420px;
+    flex: 999 1 360px;
     min-width: 0;
     list-style: none;
     margin: 0;
@@ -775,9 +932,40 @@
     }
   }
 
-  .item[aria-pressed="true"] {
-    outline: 3px solid var(--hs-accent);
-    outline-offset: 1px;
+  .item {
+    position: relative;
+  }
+
+  /* Worn: the accent ring and a "Wearing" tag. Picked for the detail: a dark ring. */
+  .item.worn {
+    border-color: var(--hs-accent);
+    box-shadow: 0 0 0 1px var(--hs-accent);
+  }
+
+  .item.picked:not(.worn) {
+    border-color: var(--hs-ink);
+    box-shadow: 0 0 0 1px var(--hs-ink);
+  }
+
+  .wearing {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 1;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--hs-accent);
+    color: var(--hs-on-accent);
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  .item.none {
+    border-bottom-color: var(--hs-line);
+  }
+
+  .none-thumb {
+    background: var(--hs-ground);
   }
 
   .thumb {
@@ -803,7 +991,7 @@
   }
 
   .detail {
-    flex: 1 1 260px;
+    flex: 1 1 240px;
     position: sticky;
     top: 20px;
     display: flex;
@@ -849,6 +1037,23 @@
   .primary:disabled {
     opacity: 0.55;
     cursor: default;
+  }
+
+  .as-link {
+    text-decoration: none;
+  }
+
+  .secondary {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--hs-field-line);
+    border-radius: 12px;
+    background: var(--hs-surface);
+    color: var(--hs-ink);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
   }
 
   .sets {

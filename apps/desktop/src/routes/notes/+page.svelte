@@ -29,11 +29,11 @@
     stepOn,
   } from "@headstart/core";
   import { page } from "$app/state";
-  import CourseName from "$lib/components/CourseName.svelte";
-  import MathText from "$lib/components/MathText.svelte";
-  import { useApp } from "$lib/context.ts";
-  import { examLabel, plural, weekdayOf } from "$lib/format.ts";
-  import { MODE_LABELS } from "$lib/modes.ts";
+  import CourseName from "#lib/components/CourseName.svelte";
+  import MathText from "#lib/components/MathText.svelte";
+  import { useApp } from "#lib/context.ts";
+  import { examLabel, plural, weekdayOf } from "#lib/format.ts";
+  import { MODE_LABELS } from "#lib/modes.ts";
 
   const { study } = useApp();
   const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });

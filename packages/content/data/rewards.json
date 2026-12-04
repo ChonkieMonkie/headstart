@@ -13,12 +13,16 @@
   "studyCrateEvery": 3,
   "maxCrateSessionsPerDay": 9,
   "level": {
-    "base": 100,
-    "exponent": 1.4
+    "base": 23.1,
+    "exponent": 1.05
   },
   "levelInsight": {
     "base": 20,
-    "perLevel": 5
+    "perLevel": 5,
+    "oldLevel": {
+      "base": 100,
+      "exponent": 1.4
+    }
   },
   "freeze": {
     "everyWeeks": 4,

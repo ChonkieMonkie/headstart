@@ -21,7 +21,7 @@
   shows the macOS prompt. Plans are kept and sync again once access is back.
 -->
 <script lang="ts">
-  import type { AppleSync } from "$lib/applecal.svelte.ts";
+  import type { AppleSync } from "#lib/applecal.svelte.ts";
 
   let { apple }: { apple: AppleSync } = $props();
 

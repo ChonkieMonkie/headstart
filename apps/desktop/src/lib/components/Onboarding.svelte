@@ -37,8 +37,8 @@
   } from "@headstart/core";
   import { lookFor, Logo, Mascot, MASCOT_NAMES, MASCOT_SPECIES, MASCOT_TINTS } from "@headstart/ui";
   import { tick } from "svelte";
-  import { testNotification } from "$lib/shell.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { testNotification } from "#lib/shell.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import DatePicker from "./DatePicker.svelte";
 
   let { study, onDone }: { study: Study; onDone: () => void } = $props();

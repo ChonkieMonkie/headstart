@@ -30,13 +30,13 @@
     previewSpecies,
     rarityColorsLight as rarityColors,
   } from "@headstart/ui";
-  import Crate from "$lib/components/Crate.svelte";
-  import RevealFx from "$lib/components/RevealFx.svelte";
-  import { CRATE_INFO } from "$lib/crateArt.ts";
-  import { crateSoundOn, playHop, playReveal, setCrateSound } from "$lib/crateSound.ts";
-  import { useApp } from "$lib/context.ts";
-  import { plural } from "$lib/format.ts";
-  import type { OpenedCrate } from "$lib/study.svelte.ts";
+  import Crate from "#lib/components/Crate.svelte";
+  import RevealFx from "#lib/components/RevealFx.svelte";
+  import { CRATE_INFO } from "#lib/crateArt.ts";
+  import { crateSoundOn, playHop, playReveal, setCrateSound } from "#lib/crateSound.ts";
+  import { useApp } from "#lib/context.ts";
+  import { plural } from "#lib/format.ts";
+  import type { OpenedCrate } from "#lib/study.svelte.ts";
 
   const { study } = useApp();
   const RARITY_LABEL = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };

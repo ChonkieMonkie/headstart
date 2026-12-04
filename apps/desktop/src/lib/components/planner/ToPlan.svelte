@@ -25,8 +25,8 @@
   import MathText from "../MathText.svelte";
   import { daysUntil, type TaskSize, type TaskToPlan, tasksToPlan, updateTask } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
-  import { examLabel, plural, weekdayOf } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { examLabel, plural, weekdayOf } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import Select from "../Select.svelte";
   import TaskForm from "../TaskForm.svelte";
 

@@ -19,8 +19,8 @@
 <!-- The plaque wall: every plaque at the tier you hold, with a bar towards the next. Opening one shows all its tiers. -->
 <script lang="ts">
   import { PLAQUE_GROUPS } from "@headstart/content";
-  import { GROUP_NAMES, type PlaqueCard, plaqueCards, plaqueTitle, TIER_NUMERALS, tierWords } from "$lib/plaques.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { GROUP_NAMES, type PlaqueCard, plaqueCards, plaqueTitle, TIER_NUMERALS, tierWords } from "#lib/plaques.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import Plaque from "./Plaque.svelte";
 
   let { study }: { study: Study } = $props();

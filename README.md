@@ -6,7 +6,7 @@
 
 <p align="center">
   A study companion that helps you <b>get started</b>, <b>stay focused</b> and <b>keep going</b>,<br>
-  with a study buddy who cheers you on and dresses up in what you earn by studying.
+  with a study buddy who cheers you on.
 </p>
 
 <p align="center">
@@ -105,7 +105,7 @@ Headstart turns studying into small, concrete sessions:
 - **Freezes.** Every four weeks met earn a freeze, at most two saved. After a missed week Headstart asks whether to use one, and never uses one without a yes.
 - **Welcome back.** After a week or more away there is nothing to catch up on: that week's goal is halved and a Study Crate waits.
 - **A look back.** Three short questions at the end of the week: what went well, what got in the way, and one thing to change. The change stays on the This week card all week.
-- **Levels and ranks.** Every new level gives a little Insight and a short celebration, and ten ranks, from Newcomer to Legend, go with the levels.
+- **Levels and ranks.** Levels go up to 100, and every new level gives a little Insight and a short celebration. Ten ranks, from Newcomer at level 1 to Legend at level 100, each have their own shield next to your level.
 
 <p align="center">
   <img src="docs/readme/screen-plaques.png" width="820" alt="The plaque wall in Collection: Session Stacker at tier I, Deep Hours nearly there at 9 of 10 hours, First Dip earned, Head Start at tier III with laurels around the shield, and Deep Diver, Long Haul and Early Bird still to start, each with a bar towards its next tier">
@@ -153,14 +153,14 @@ Duplicates turn into **Insight**, which crafts the exact item you are missing. B
 <p align="center"><b>Study Crates.</b> Each crate opens in its own way, hopping once more for every step up in rarity, and the item is revealed on your own buddy, ready to put on.</p>
 
 <p align="center">
-  <img src="docs/readme/screen-collection.png" width="820" alt="The wardrobe: Maple wearing a striped beanie and the Berry Hoodie, with the items found so far for each slot">
+  <img src="docs/readme/screen-collection.png" width="820" alt="The wardrobe: Maple on the left, a row of slots from All to Backgrounds with how many items of each you have, and the hats Maple has found as cards, with None first and the one Maple wears marked Wearing">
 </p>
-<p align="center"><b>Collection.</b> A wardrobe for each buddy, every item in the catalogue with its colourways, the set covers that fill up as you collect, and your plaques.</p>
+<p align="center"><b>Collection.</b> A wardrobe for each buddy: pick a slot, see its items as cards, and click one to put it on. Show what you have, everything or only what is still missing, sorted by rarity, name or when you found it. Then the set covers that fill up as you collect, and your plaques.</p>
 
 <p align="center">
-  <img src="docs/readme/screen-courses.png" width="820" alt="The Courses page: Linear Algebra with its exam in 23 days and buttons for its plan and notes, the task Eigenvalues, chapter 5 and its to-dos, each with a grip to drag it into order, and the next step marked">
+  <img src="docs/readme/screen-courses.png" width="820" alt="The Courses page: Linear Algebra with its exam in 23 days and buttons for its plan and notes, the task Eigenvalues, chapter 5 opened to show its to-dos, each with a grip to drag it into order and the next step marked, and the other tasks folded to one line with their next to-do">
 </p>
-<p align="center"><b>Courses.</b> Course codes, exam dates, tasks and to-dos you drag into the order you want. The top one is always the next step, and each course keeps its notes.</p>
+<p align="center"><b>Courses.</b> Course codes, exam dates, tasks and to-dos you drag into the order you want. Each task folds to one line with its next to-do, and each course keeps its notes.</p>
 
 <p align="center">
   <img src="docs/readme/screen-stats.png" width="820" alt="Stats for the term with filters for the range and courses: focus time, on-time starts, focus rating, reviews remembered, weeks met and the distraction-free share, then focus time per week split by course beside a ring of each course's share">
@@ -180,29 +180,30 @@ Duplicates turn into **Insight**, which crafts the exact item you are missing. B
 - **Notes per course:** every recall note of a course, searchable, with how far each one has come.
 - **Maths:** LaTeX in notes and to-dos, with a symbol bar, suggestions as you type and a live preview.
 - **Work modes:** Test myself, Mixed practice, Explain or Read, picked when you start or afterwards.
-- **Courses, tasks and to-dos:** course codes, exam dates with a countdown, and to-dos you can drag into order. Finished courses are archived with their history kept, and can be restored.
+- **Courses, tasks and to-dos:** course codes, exam dates with a countdown, tasks that fold to one line with their next to-do, and to-dos you can drag into order. Finished courses are archived with their history kept, and can be restored.
 - **Stats:** for this week, this month, the term, everything or your own dates, for all courses or the ones you pick: focus time over time split by course and its share per course, work modes, review results, every task with what is done and left, trends and your weeks. Export it as CSV files or a two-page PDF.
 - **Planned sessions and reminders:** a notification before a session starts and one gentle nudge if it has not, at most a few a day. Starting on time earns a bonus.
 - **Focus sessions** of 25 or 50 minutes or just 5, with breaks that follow the length and start once your notes are done, a long break after every fourth session in a row, and an optional automatic start of the next one.
 - **Three ways to focus:** the normal window, full screen that stays on top, or a compact timer you can drag anywhere.
-- **Focus tools:** park a thought for the break, a gentle nudge when a chosen app pulls you away (macOS, Windows and Linux on X11), and Do Not Disturb during sessions (macOS and GNOME), with a small moon in the focus view that shows it is on.
+- **Focus tools:** park a thought for the break, a gentle nudge when a chosen app pulls you away (macOS, Windows and Linux on X11), and Do Not Disturb during sessions (macOS and GNOME, with a short guide the first time), with a small moon in the focus view that shows it is on.
 - **Menu bar and tray:** a progress ring with the countdown beside it on macOS, a panel to run a whole session without opening the app, and a global shortcut (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>, <kbd>⌥⇧H</kbd> on a Mac).
 - **Weekly goal:** study days a week with a rest day, weeks in a row instead of a daily streak, freezes that ask before they are used, and a softer week after time away.
-- **Rewards:** XP, levels with Insight and ranks, four kinds of crates (Study Crate, Weekly Gift, Streak Chest and Milestone Vault), about 1,000 items with colourways, eight sets with covers that fill up and a background for each complete set, Insight, crafting, a pity timer, and plaques that grow through five tiers.
+- **Rewards:** XP, 100 levels with Insight and ten ranks shown as shields, four kinds of crates (Study Crate, Weekly Gift, Streak Chest and Milestone Vault), about 1,000 items with colourways, eight sets with covers that fill up and a background for each complete set, Insight, crafting, a pity timer, and plaques that grow through five tiers.
 - **Light and dark:** a calm dark theme, a light one, or follow your computer. Picked during setup and changeable any time.
-- **Settings:** theme, session length, breaks, focus tools, reminders, nudges, sound, calendars, when your terms start, the weekly look-ahead, reduced motion and a test notification.
-- **Updates** install from inside the app.
+- **Collection:** a wardrobe for each buddy with every item it can wear, filtered by slot and by what you have or are still missing, and sorted by rarity, name or when you found it; crafting with Insight; set covers; and the plaque wall.
+- **Settings:** theme, session length, breaks, focus tools, reminders, nudges, sound, calendars, your weekly goal and rest day, when your terms start, the weekly look-ahead, reduced motion and a test notification.
+- **Updates:** Headstart checks every six hours, shows a card in the sidebar when a new version is ready, and installs it when you say so, never in the middle of a session.
 
 ## Roadmap
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/roadmap-dark.png">
-    <img src="docs/readme/roadmap-light.png" width="900" alt="Three stages. 1, The study loop, all done: everything you need to study well on your own. 2, Habits and depth, all done: the week planner with calendar import and sync, dark mode, spaced reviews, focus tools, weekly goals with plaques, more crates, sets and a much bigger collection, and deeper stats with export. 3, Friends and sync: accounts and sync through a server, friends and leaderboards, study rooms, group goals and a phone companion">
+    <img src="docs/readme/roadmap-light.png" width="900" alt="Three stages. 1, The study loop, all done: everything you need to study well on your own. 2, Habits and depth, all done: the week planner with calendar import and sync, dark mode, spaced reviews, focus tools, weekly goals with plaques, more crates, sets and a much bigger collection, deeper stats with export, and 100 levels with rank badges in a polished v1.0. 3, Friends and sync: accounts and sync through a server, friends and leaderboards, study rooms, group goals and a phone companion">
   </picture>
 </p>
 
-Headstart grows in three stages. **Stage 1 is out** ([v0.2.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.2.0)), and **stage 2** is nearly done: the week planner and dark mode came in [v0.3.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.3.0), spaced reviews, focus tools, weekly goals and plaques in [v0.4.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.4.0), new crates, eight sets and about 1,000 items in [v0.5.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.5.0), and deeper stats with export in [v0.6.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.6.0). A round of polish for v1.0 comes next. Each stage ships in small releases, and installed apps update themselves. Stages 1 and 2 never need a server; stage 3 adds an optional one for sync and friends, and the app keeps working fully offline.
+Headstart grows in three stages. **Stage 1 is out** ([v0.2.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.2.0)), and **stage 2 is complete** with [v1.0.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v1.0.0): the week planner and dark mode came in [v0.3.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.3.0), spaced reviews, focus tools, weekly goals and plaques in [v0.4.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.4.0), new crates, eight sets and about 1,000 items in [v0.5.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.5.0), deeper stats with export in [v0.6.0](https://github.com/ChonkieMonkie/headstart/releases/tag/v0.6.0), and 100 levels with rank badges, a clearer update notice, a new wardrobe and a round of polish in v1.0.0. Stage 3 comes next. Each stage ships in small releases, and installed apps update themselves. Stages 1 and 2 never need a server; stage 3 adds an optional one for sync and friends, and the app keeps working fully offline.
 
 ## Built to run all day
 
@@ -264,9 +265,9 @@ scripts/              repository tooling, such as the licence check
 ### Releasing
 
 1. Bump `version` in `apps/desktop/package.json` (the app reads it from there), in `apps/desktop/src-tauri/Cargo.toml` and in the `headstart` entry of `Cargo.lock`.
-2. Commit, then tag and push: `git tag v0.6.0 && git push --tags`.
+2. Commit, then tag and push: `git tag v1.0.0 && git push --tags`.
 3. The Release workflow builds every installer and creates a **draft** release. The macOS builds are signed with the project's own certificate from the `MACOS_CERTIFICATE` and `MACOS_CERTIFICATE_PASSWORD` repository secrets, so macOS keeps permissions such as calendar access across updates. The workflow stops if a Mac build comes out unsigned.
-4. Test the draft, then publish it. Installed apps pick up the update on their next start.
+4. Test the draft, then publish it. Installed apps find the update within six hours, or on their next start, and show a card in the sidebar.
 
 Update files are signed with the key in the `TAURI_SIGNING_PRIVATE_KEY` repository secret. The matching public key is in `apps/desktop/src-tauri/tauri.conf.json`. Never commit the private key.
 

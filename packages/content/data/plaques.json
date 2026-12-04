@@ -199,7 +199,7 @@
     "icon": "crown",
     "metric": "level",
     "what": "Level {n}",
-    "tiers": [3, 8, 14, 20, 30]
+    "tiers": [5, 20, 40, 60, 100]
   },
   {
     "id": "first-dip",

@@ -14,21 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// Tauri doesn't have a Node.js server to do proper SSR
-// so we use adapter-static with a fallback to index.html to put the site in SPA mode
-// See: https://svelte.dev/docs/kit/single-page-apps
-// See: https://v2.tauri.app/start/frontend/sveltekit/ for more info
-import adapter from "@sveltejs/adapter-static";
-import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
+// Times drawing every item on a mascot, as the wardrobe does.
+import { items } from "@headstart/content";
+import { itemPreview } from "../src/mascot/look.ts";
+import { renderMascot } from "../src/mascot/render.ts";
 
-/** @type {import('@sveltejs/kit').Config} */
-const config = {
-  preprocess: vitePreprocess(),
-  kit: {
-    adapter: adapter({
-      fallback: "index.html",
-    }),
-  },
-};
-
-export default config;
+const heads = items.filter((i) => i.slot === "head");
+for (let round = 0; round < 3; round++) {
+  const t = performance.now();
+  let chars = 0;
+  for (const item of heads)
+    chars += renderMascot(itemPreview(item, "maple", items), "idle", { still: true }).length;
+  const ms = performance.now() - t;
+  console.log(
+    `${heads.length} heads: ${ms.toFixed(0)} ms, ${(ms / heads.length).toFixed(2)} ms each, ${(chars / heads.length / 1024).toFixed(1)} KB each`,
+  );
+}

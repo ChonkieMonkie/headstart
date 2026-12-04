@@ -24,8 +24,8 @@
   import { daysUntil, formatMinutes, localDayKey, restoreCourse, updateCourse } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
   import DatePicker from "./DatePicker.svelte";
-  import { plural, shortDate } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural, shortDate } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
 

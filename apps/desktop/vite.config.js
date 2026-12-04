@@ -16,7 +16,9 @@
 
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
+import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 
 const host = process.env.TAURI_DEV_HOST;
@@ -43,7 +45,16 @@ const katexWoff2Only = {
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
-  plugins: [katexWoff2Only, sveltekit()],
+  plugins: [
+    katexWoff2Only,
+    // Tauri has no Node.js server for SSR, so adapter-static falls back to
+    // index.html and the app runs as a single-page app.
+    // See https://svelte.dev/docs/kit/single-page-apps and https://v2.tauri.app/start/frontend/sveltekit/
+    sveltekit({
+      preprocess: vitePreprocess(),
+      adapter: adapter({ fallback: "index.html" }),
+    }),
+  ],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

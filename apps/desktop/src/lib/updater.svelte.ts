@@ -16,7 +16,11 @@
 
 // Checks GitHub Releases for a newer signed build and installs it.
 // Update signatures use Tauri's own key, so this works without OS code signing.
+// It checks at start and every 6 hours while the app runs (Headstart stays
+// open all day in the tray). Nothing is downloaded before the user clicks
+// Update, and installing waits until no session or break is running.
 
+import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { inTauri } from "./tauri.ts";
@@ -29,21 +33,57 @@ export type UpdateStatus =
   | { kind: "installing"; percent: number | null }
   | { kind: "error"; message: string };
 
+const EVERY = 6 * 60 * 60 * 1000;
+
 export class Updater {
   status = $state<UpdateStatus>({ kind: "idle" });
   #update: Update | null = null;
+  #timer: ReturnType<typeof setInterval> | null = null;
 
-  async check(): Promise<void> {
+  /** Checks now and then every 6 hours, until `stop`. */
+  start(): void {
+    if (!inTauri || this.#timer) return;
+    void this.check({ quiet: true });
+    this.#timer = setInterval(() => void this.check({ quiet: true }), EVERY);
+  }
+
+  stop(): void {
+    if (this.#timer) clearInterval(this.#timer);
+    this.#timer = null;
+  }
+
+  /**
+   * Looks for a newer version. A quiet check (at start and every 6 hours)
+   * keeps a found update on screen and says nothing when it fails, so a
+   * missing network never shows an error nobody asked for.
+   */
+  async check({ quiet = false }: { quiet?: boolean } = {}): Promise<void> {
     if (!inTauri) {
-      this.status = { kind: "error", message: "Updates only work in the desktop app." };
+      if (!quiet) this.status = { kind: "error", message: "Updates only work in the desktop app." };
       return;
     }
-    this.status = { kind: "checking" };
+    if (this.status.kind === "installing" || this.status.kind === "checking") return;
+    if (quiet && this.status.kind === "available") return;
+    const before = this.status;
+    if (!quiet) this.status = { kind: "checking" };
     try {
-      this.#update = await check();
-      this.status = this.#update
-        ? { kind: "available", version: this.#update.version }
-        : { kind: "up-to-date" };
+      const update = await check();
+      if (update) {
+        this.#update = update;
+        this.status = { kind: "available", version: update.version };
+      } else if (!quiet) {
+        this.status = { kind: "up-to-date" };
+      }
+    } catch (error) {
+      this.status = quiet ? before : { kind: "error", message: describe(error) };
+    }
+  }
+
+  /** Opens the release notes of the update on GitHub in the browser. */
+  async whatsNew(): Promise<void> {
+    if (this.status.kind !== "available") return;
+    try {
+      await invoke("open_release_notes", { version: this.status.version });
     } catch (error) {
       this.status = { kind: "error", message: describe(error) };
     }

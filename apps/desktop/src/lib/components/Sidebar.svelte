@@ -18,9 +18,11 @@
 
 <!-- Main navigation with the level and Insight at a glance. Screens that are not built yet are shown, but disabled. -->
 <script lang="ts">
+  import { ranks } from "@headstart/content";
   import { Logo, InsightIcon } from "@headstart/ui";
   import { page } from "$app/state";
-  import { useApp } from "$lib/context.ts";
+  import { useApp } from "#lib/context.ts";
+  import RankBadge from "./RankBadge.svelte";
 
   let { version }: { version: string } = $props();
   const { study, updater } = useApp();
@@ -46,6 +48,10 @@
       : page.url.pathname.startsWith(href) || (href === "/courses" && page.url.pathname.startsWith("/notes"));
   const level = $derived(study.summary?.level);
   const waiting = $derived(study.summary?.cratesWaiting ?? 0);
+  const rankIndex = $derived(study.rank ? ranks.findIndex((r) => r.id === study.rank?.id) : -1);
+  const nextRank = $derived(rankIndex >= 0 ? ranks[rankIndex + 1] : undefined);
+  // An update never cuts a session or break short: it installs between them.
+  const busy = $derived(study.active !== null || study.breakTimer !== null);
 </script>
 
 <nav class="sidebar" aria-label="Main">
@@ -76,13 +82,55 @@
     {/each}
   </ul>
 
+  {#if updater.status.kind === "available" || updater.status.kind === "installing"}
+    <div class="update" role="status">
+      {#if updater.status.kind === "available"}
+        <div class="update-head">
+          <svg viewBox="0 0 20 20" aria-hidden="true" class="update-icon"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 16.5h12" /></svg>
+          <strong>Update ready</strong>
+          <span class="update-version">{updater.status.version}</span>
+        </div>
+        {#if busy}
+          <p class="update-note">Installs when you like, after this session.</p>
+        {:else}
+          <button type="button" class="update-button" onclick={() => updater.install()}>Update and restart</button>
+          <button type="button" class="link" onclick={() => updater.whatsNew()}>What's new</button>
+        {/if}
+      {:else}
+        <div class="update-head">
+          <svg viewBox="0 0 20 20" aria-hidden="true" class="update-icon"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 16.5h12" /></svg>
+          <strong>Downloading…{updater.status.percent !== null ? ` ${updater.status.percent}%` : ""}</strong>
+        </div>
+        <div class="update-bar" aria-hidden="true"><span style:width="{updater.status.percent ?? 8}%"></span></div>
+        <p class="update-note">Headstart restarts by itself when it is done.</p>
+      {/if}
+    </div>
+  {/if}
+
   {#if level}
-    <div class="level" aria-label="Level {level.level}{study.rank ? `, rank ${study.rank.name}` : ""}, {level.xpIntoLevel} of {level.xpForNextLevel} XP">
-      <div class="level-row">
-        <span class="level-name">Level {level.level}</span>
-        <span class="level-xp">{level.xpIntoLevel} / {level.xpForNextLevel} XP</span>
+    <div
+      class="level"
+      role="group"
+      aria-label="Level {level.level}{study.rank ? `, rank ${study.rank.name}` : ""}{nextRank ? `, ${nextRank.name} at level ${nextRank.level}` : ""}, {level.xpIntoLevel} of {level.xpForNextLevel} XP"
+    >
+      <div class="level-top">
+        {#if study.rank}
+          <span class="badge-wrap">
+            <RankBadge rankId={study.rank.id} size={34} />
+            <span class="tip" aria-hidden="true">
+              <strong>{study.rank.name}</strong>, rank {rankIndex + 1} of {ranks.length}
+              {#if nextRank}<br />Next: {nextRank.name} at level {nextRank.level}{:else}<br />The top rank{/if}
+            </span>
+          </span>
+        {/if}
+        <div class="level-text">
+          <div class="level-row">
+            <span class="level-name">Level {level.level}</span>
+            <span class="level-xp">{level.xpIntoLevel} / {level.xpForNextLevel} XP</span>
+          </div>
+          {#if study.rank}<p class="rank">{study.rank.name}</p>{/if}
+        </div>
       </div>
-      {#if study.rank}<p class="rank">{study.rank.name}</p>{/if}
       <div class="bar" aria-hidden="true">
         <div class="bar-fill" style:width="{(level.xpIntoLevel / level.xpForNextLevel) * 100}%"></div>
       </div>
@@ -92,18 +140,14 @@
 
   <div class="footer">
     <span>Version {version}</span>
-    {#if updater.status.kind === "available"}
-      <button type="button" class="link strong" onclick={() => updater.install()}>
-        Update to {updater.status.version}
-      </button>
-    {:else}
+    {#if updater.status.kind !== "available" && updater.status.kind !== "installing"}
       <button
         type="button"
         class="link"
-        disabled={updater.status.kind === "checking" || updater.status.kind === "installing"}
+        disabled={updater.status.kind === "checking"}
         onclick={() => updater.check()}
       >
-        {#if updater.status.kind === "checking"}Checking…{:else if updater.status.kind === "up-to-date"}Up to date{:else if updater.status.kind === "installing"}Installing…{:else}Check for updates{/if}
+        {#if updater.status.kind === "checking"}Checking…{:else if updater.status.kind === "up-to-date"}Up to date{:else}Check for updates{/if}
       </button>
     {/if}
     {#if updater.status.kind === "error"}
@@ -237,6 +281,132 @@
     background: var(--hs-ground);
   }
 
+  .level-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .level-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .badge-wrap {
+    position: relative;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .tip {
+    position: absolute;
+    left: -4px;
+    bottom: calc(100% + 8px);
+    z-index: 5;
+    width: 200px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: var(--hs-tooltip);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.12s;
+    pointer-events: none;
+  }
+
+  .badge-wrap:hover .tip {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .update {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    border-radius: var(--hs-radius-md);
+    background: var(--hs-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--hs-accent) 30%, transparent);
+  }
+
+  .update + .level {
+    margin-top: 0;
+  }
+
+  .update-head {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .update-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--hs-accent-strong);
+  }
+
+  .update-icon path {
+    stroke-width: 2;
+  }
+
+  .update-version {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--hs-ink-subtle);
+  }
+
+  .update-button {
+    align-self: stretch;
+    min-height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--hs-accent);
+    color: var(--hs-on-accent);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .update-button:focus-visible {
+    outline: 3px solid var(--hs-accent);
+    outline-offset: 2px;
+  }
+
+  .update-note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--hs-ink-muted);
+  }
+
+  .update-bar {
+    align-self: stretch;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--hs-line);
+    overflow: hidden;
+  }
+
+  .update-bar span {
+    display: block;
+    height: 100%;
+    background: var(--hs-accent);
+  }
+
+  .update .link {
+    font-size: 12.5px;
+  }
+
   .level-row {
     display: flex;
     justify-content: space-between;
@@ -304,10 +474,6 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
-  }
-
-  .link.strong {
-    font-weight: 800;
   }
 
   .link:disabled {

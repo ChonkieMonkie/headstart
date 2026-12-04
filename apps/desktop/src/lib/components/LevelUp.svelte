@@ -16,24 +16,50 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
-<!-- A new level: a short celebration with what it gave. Shown after Session complete, never during a session. -->
+<!--
+  A new level: a short celebration with what it gave, and the rank badge when the
+  level brought a new rank. Shown after Session complete, never during a session.
+  Also the one-time note after levels went up to 100.
+-->
 <script lang="ts">
   import { InsightIcon, Mascot } from "@headstart/ui";
-  import type { Study } from "$lib/study.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
+  import RankBadge from "./RankBadge.svelte";
 
   let { study }: { study: Study } = $props();
 
   const up = $derived(study.levelUp);
+  const rescaled = $derived(study.levelsRescaled);
   const level = $derived(study.summary?.level ?? null);
 
   function onkeydown(event: KeyboardEvent): void {
-    if (up && event.key === "Escape") study.dismissLevelUp();
+    if (event.key !== "Escape") return;
+    if (rescaled) study.dismissLevelsRescaled();
+    else if (up) study.dismissLevelUp();
   }
 </script>
 
 <svelte:window {onkeydown} />
 
-{#if up}
+{#if rescaled}
+  <div class="backdrop" role="presentation" onclick={(e) => e.target === e.currentTarget && study.dismissLevelsRescaled()}>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lv100-h" aria-describedby="lv100-p">
+      <div class="jump">
+        {#if study.rank}<RankBadge rankId={study.rank.id} size={46} />{/if}
+        <span class="old">{rescaled.oldLevel}</span>
+        <span class="arrow" aria-label="becomes">→</span>
+        <span class="new">{rescaled.level}</span>
+      </div>
+      <h2 id="lv100-h" class="small">Levels now go up to 100</h2>
+      <p id="lv100-p" class="text">
+        Your {rescaled.xp.toLocaleString("en-GB")} XP is level {rescaled.level} now. Levels come more often, and Legend
+        is at level 100. Your crates and items stay as they were, and none of your Insight is taken away.
+      </p>
+      <!-- svelte-ignore a11y_autofocus -->
+      <button type="button" class="primary" autofocus onclick={() => study.dismissLevelsRescaled()}>Nice!</button>
+    </div>
+  </div>
+{:else if up}
   <div class="backdrop" role="presentation" onclick={(e) => e.target === e.currentTarget && study.dismissLevelUp()}>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lv-h">
       {#if study.look}
@@ -43,7 +69,10 @@
       <h2 id="lv-h">
         {#if up.to - up.from > 1}Level {up.from} <span aria-label="to">→</span> {up.to}{:else}Level {up.to}{/if}
       </h2>
-      {#if up.rank}<p class="chip rank">New rank: {up.rank.name}</p>{/if}
+      {#if up.rank}
+        <RankBadge rankId={up.rank.id} size={72} glow />
+        <p class="chip rank">New rank: {up.rank.name}</p>
+      {/if}
       <p class="chip insight">+{up.insight} <InsightIcon size={14} /> Insight</p>
       {#if level}
         <div class="next">
@@ -107,6 +136,40 @@
     font-weight: 600;
     font-size: 2.6rem;
     line-height: 1;
+  }
+
+  h2.small {
+    font-size: 1.6rem;
+    line-height: 1.15;
+  }
+
+  .jump {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--hs-font-display);
+    font-weight: 600;
+  }
+
+  .old {
+    font-size: 22px;
+    color: var(--hs-ink-muted);
+  }
+
+  .arrow {
+    font-size: 20px;
+    color: var(--hs-ink-subtle);
+  }
+
+  .new {
+    font-size: 30px;
+  }
+
+  .text {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--hs-ink-muted);
   }
 
   .chip {

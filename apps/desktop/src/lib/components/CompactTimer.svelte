@@ -21,7 +21,7 @@
   import { formatDuration, MAX_THOUGHT_LENGTH } from "@headstart/core";
   import { Mascot } from "@headstart/ui";
   import { tick } from "svelte";
-  import type { Study } from "$lib/study.svelte.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
 

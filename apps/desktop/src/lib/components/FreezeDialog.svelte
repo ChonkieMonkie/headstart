@@ -18,8 +18,8 @@
 
 <!-- Asked when the app opens after a missed week that the saved freezes can cover. A freeze is never used without a yes. -->
 <script lang="ts">
-  import { plural } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
 

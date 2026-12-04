@@ -29,8 +29,8 @@
     stepOn,
   } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
-  import { plural, weekdayOf } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import { plural, weekdayOf } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
   import CourseName from "./CourseName.svelte";
 
   let { study }: { study: Study } = $props();
@@ -113,7 +113,7 @@
     </ul>
     {#if due.length > SHOWN || later > 0}
       <p class="more">
-        {#if due.length > SHOWN}and {plural(due.length - SHOWN, "more review")} today{/if}{#if due.length > SHOWN && later > 0}, {/if}{#if later > 0}{plural(later, "review")} moved to the next days{/if}
+        {#if due.length > SHOWN}and {plural(due.length - SHOWN, "more review")} today{/if}{#if due.length > SHOWN && later > 0}{", "}{/if}{#if later > 0}{plural(later, "review")} moved to the next days{/if}
       </p>
     {/if}
     {#if forecast.length > 0 || exam}

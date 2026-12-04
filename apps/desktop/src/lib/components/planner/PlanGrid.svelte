@@ -34,8 +34,8 @@
   import { onMount } from "svelte";
   import { type BlockView, groupBlocks, type LoggedBlock, type MovedSlot, type PlanStatus, type PlanView } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
-  import type { BusyEvent } from "$lib/calendars.svelte.ts";
-  import { clockTime, fromInputs } from "$lib/format.ts";
+  import type { BusyEvent } from "#lib/calendars.svelte.ts";
+  import { clockTime, fromInputs } from "#lib/format.ts";
 
   const MINUTE = 60_000;
   const SNAP = 15;

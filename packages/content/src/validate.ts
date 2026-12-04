@@ -372,7 +372,10 @@ export function validateRewardRules(value: unknown): RewardRules {
   const { levelInsight, freeze, welcomeBack } = value;
   if (!isObject(window)) fail("rewards.onTimeWindowMinutes", "expected { early, late }");
   if (!isObject(level)) fail("rewards.level", "expected { base, exponent }");
-  if (!isObject(levelInsight)) fail("rewards.levelInsight", "expected { base, perLevel }");
+  if (!isObject(levelInsight))
+    fail("rewards.levelInsight", "expected { base, perLevel, oldLevel }");
+  const oldLevel = levelInsight.oldLevel;
+  if (!isObject(oldLevel)) fail("rewards.levelInsight.oldLevel", "expected { base, exponent }");
   if (!isObject(freeze)) fail("rewards.freeze", "expected { everyWeeks, max }");
   if (!isObject(welcomeBack)) fail("rewards.welcomeBack", "expected { daysAway, giftEveryDays }");
 
@@ -403,6 +406,10 @@ export function validateRewardRules(value: unknown): RewardRules {
     levelInsight: {
       base: whole(levelInsight.base, "rewards.levelInsight.base"),
       perLevel: whole(levelInsight.perLevel, "rewards.levelInsight.perLevel"),
+      oldLevel: {
+        base: nonNegative(oldLevel.base, "rewards.levelInsight.oldLevel.base"),
+        exponent: nonNegative(oldLevel.exponent, "rewards.levelInsight.oldLevel.exponent"),
+      },
     },
     freeze: {
       everyWeeks: whole(freeze.everyWeeks, "rewards.freeze.everyWeeks"),

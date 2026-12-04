@@ -227,6 +227,8 @@ export interface ProgressState {
   pity: PityState;
   /** Item id → copies received, duplicates included. Owned means at least 1. */
   inventory: Map<string, number>;
+  /** Item id → when the first copy came (0 for starter items), for "recently found". */
+  foundAt: Map<string, number>;
   equipped: Record<MascotId, Partial<Record<Slot, string>>>;
   courses: Map<string, Course>;
   tasks: Map<string, Task>;
@@ -270,13 +272,21 @@ export function localDayKey(epochMs: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** One more copy of an item; the first copy notes when it was found. */
+function gain(state: ProgressState, itemId: string, at: number): void {
+  state.inventory.set(itemId, (state.inventory.get(itemId) ?? 0) + 1);
+  if (!state.foundAt.has(itemId)) state.foundAt.set(itemId, at);
+}
+
 export function createInitialState(ctx: CoreContext): ProgressState {
   const inventory = new Map<string, number>();
+  const foundAt = new Map<string, number>();
   const equipped = {} as ProgressState["equipped"];
   for (const mascot of MASCOTS) equipped[mascot] = {};
   for (const item of ctx.catalog) {
     if (!item.starter) continue;
     inventory.set(item.id, 1);
+    foundAt.set(item.id, 0);
     for (const mascot of item.fits ?? []) equipped[mascot][item.slot] = item.id;
   }
   return {
@@ -294,6 +304,7 @@ export function createInitialState(ctx: CoreContext): ProgressState {
     crates: [],
     pity: NO_PITY,
     inventory,
+    foundAt,
     equipped,
     courses: new Map(),
     tasks: new Map(),
@@ -698,8 +709,7 @@ function applyOne(state: ProgressState, envelope: EventEnvelope, ctx: CoreContex
       crate.drops = event.drops;
       let best = event.drops[0]?.rarity ?? "common";
       for (const drop of event.drops) {
-        if (drop.itemId)
-          state.inventory.set(drop.itemId, (state.inventory.get(drop.itemId) ?? 0) + 1);
+        if (drop.itemId) gain(state, drop.itemId, at);
         state.stardust += drop.stardust;
         if (rarityRank(drop.rarity) > rarityRank(best)) best = drop.rarity;
       }
@@ -709,7 +719,7 @@ function applyOne(state: ProgressState, envelope: EventEnvelope, ctx: CoreContex
     case "item.crafted": {
       state.itemsCrafted += 1;
       state.stardust -= event.cost;
-      state.inventory.set(event.itemId, (state.inventory.get(event.itemId) ?? 0) + 1);
+      gain(state, event.itemId, at);
       return;
     }
     case "item.granted": {
@@ -718,7 +728,7 @@ function applyOne(state: ProgressState, envelope: EventEnvelope, ctx: CoreContex
       if (!grant || grant.installId !== envelope.deviceId) return;
       const item = ctx.catalog.find((i) => i.id === grant.itemId);
       if (!item?.grantOnly || owns(state, item.id)) return;
-      state.inventory.set(item.id, 1);
+      gain(state, item.id, at);
       return;
     }
     case "dev.item.given":
@@ -798,7 +808,7 @@ function applyOne(state: ProgressState, envelope: EventEnvelope, ctx: CoreContex
         const setId = event.plaqueId.slice(4);
         for (const item of ctx.catalog) {
           if (item.slot === "background" && item.set === setId && !state.inventory.has(item.id))
-            state.inventory.set(item.id, 1);
+            gain(state, item.id, at);
         }
       }
       return;
@@ -942,9 +952,11 @@ function applyDeveloperEvent(
   switch (event.type) {
     case "dev.item.given":
       state.inventory.set(event.itemId, Math.max(1, state.inventory.get(event.itemId) ?? 0));
+      if (!state.foundAt.has(event.itemId)) state.foundAt.set(event.itemId, at);
       return;
     case "dev.item.taken":
       state.inventory.delete(event.itemId);
+      state.foundAt.delete(event.itemId);
       for (const slots of Object.values(state.equipped)) {
         for (const slot of Object.keys(slots) as (keyof typeof slots)[]) {
           if (slots[slot] === event.itemId) delete slots[slot];

@@ -7,46 +7,46 @@
   {
     "id": "starter",
     "name": "Starter",
-    "level": 3
+    "level": 5
   },
   {
     "id": "regular",
     "name": "Regular",
-    "level": 5
+    "level": 10
   },
   {
     "id": "focused",
     "name": "Focused",
-    "level": 8
+    "level": 20
   },
   {
     "id": "dedicated",
     "name": "Dedicated",
-    "level": 11
+    "level": 30
   },
   {
     "id": "scholar",
     "name": "Scholar",
-    "level": 14
+    "level": 40
   },
   {
     "id": "expert",
     "name": "Expert",
-    "level": 17
+    "level": 50
   },
   {
     "id": "master",
     "name": "Master",
-    "level": 20
+    "level": 60
   },
   {
     "id": "grandmaster",
     "name": "Grandmaster",
-    "level": 25
+    "level": 80
   },
   {
     "id": "legend",
     "name": "Legend",
-    "level": 30
+    "level": 100
   }
 ]

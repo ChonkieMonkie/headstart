@@ -19,9 +19,9 @@
 <!-- This week on Today: study days against the goal, with the focus time beside. Weeks met in a row take the place of a daily streak. -->
 <script lang="ts">
   import { addDays, formatMinutes, MAX_REFLECTION_LENGTH } from "@headstart/core";
-  import Crate from "$lib/components/Crate.svelte";
-  import { plural } from "$lib/format.ts";
-  import type { Study } from "$lib/study.svelte.ts";
+  import Crate from "#lib/components/Crate.svelte";
+  import { plural } from "#lib/format.ts";
+  import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
 

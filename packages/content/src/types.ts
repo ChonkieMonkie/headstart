@@ -274,8 +274,12 @@ export interface RewardRules {
   maxCrateSessionsPerDay: number;
   /** XP needed to go from level n to n + 1 is base × n ^ exponent, rounded to tens. */
   level: { base: number; exponent: number };
-  /** Insight for reaching a level: base + perLevel × the new level. */
-  levelInsight: { base: number; perLevel: number };
+  /**
+   * Insight for levels. It follows the curve levels had before v1.0 (30 levels,
+   * `oldLevel`, paying base + perLevel × the old level), spread evenly over the
+   * XP of each old level. So the same XP never gives less Insight than it did.
+   */
+  levelInsight: { base: number; perLevel: number; oldLevel: { base: number; exponent: number } };
   /** A freeze is earned for every `everyWeeks` weeks met in a row; at most `max` are saved. */
   freeze: { everyWeeks: number; max: number };
   /** After `daysAway` days without a session the week's goal is halved and a crate waits, at most once in `giftEveryDays`. */

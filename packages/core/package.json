@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "simulate": "node scripts/simulate.ts",
     "dev:keys": "node scripts/dev-keys.ts",
-    "dev:token": "node scripts/dev-token.ts"
+    "dev:token": "node scripts/dev-token.ts",
+    "bench": "node scripts/bench-open.ts"
   },
   "dependencies": {
     "@headstart/content": "workspace:*",
@@ -22,6 +23,6 @@
   },
   "devDependencies": {
     "typescript": "~6.0.3",
-    "vitest": "~5.0.5"
+    "vitest": "~5.1.2"
   }
 }

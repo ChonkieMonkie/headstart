@@ -22,7 +22,7 @@
   import { formatDuration } from "@headstart/core";
   import { lookFor, Mascot } from "@headstart/ui";
   import { onMount } from "svelte";
-  import { guard, listenToPanelSnapshots, type PanelSnapshot, requestPanelSnapshot } from "$lib/shell.ts";
+  import { guard, listenToPanelSnapshots, type PanelSnapshot, requestPanelSnapshot } from "#lib/shell.ts";
 
   let snapshot = $state<PanelSnapshot | null>(null);
   let now = $state(Date.now());

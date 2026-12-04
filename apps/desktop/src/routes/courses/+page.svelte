@@ -18,8 +18,8 @@
 
 <!-- Courses, their tasks and to-dos. Every task starts with a concrete first to-do, so starting never needs a decision. -->
 <script lang="ts">
-  import ArchivedCourses from "$lib/components/ArchivedCourses.svelte";
-  import MathText from "$lib/components/MathText.svelte";
+  import ArchivedCourses from "#lib/components/ArchivedCourses.svelte";
+  import MathText from "#lib/components/MathText.svelte";
   import { tick } from "svelte";
   import {
     archiveCourse,
@@ -32,13 +32,13 @@
     updateCourse,
   } from "@headstart/core";
   import { courseColor } from "@headstart/ui";
-  import CourseForm from "$lib/components/CourseForm.svelte";
-  import CourseName from "$lib/components/CourseName.svelte";
-  import PlanForm from "$lib/components/PlanForm.svelte";
-  import TaskForm from "$lib/components/TaskForm.svelte";
-  import TodoList from "$lib/components/TodoList.svelte";
-  import { useApp } from "$lib/context.ts";
-  import { examLabel, plural, shortDate } from "$lib/format.ts";
+  import CourseForm from "#lib/components/CourseForm.svelte";
+  import CourseName from "#lib/components/CourseName.svelte";
+  import PlanForm from "#lib/components/PlanForm.svelte";
+  import TaskForm from "#lib/components/TaskForm.svelte";
+  import TodoList from "#lib/components/TodoList.svelte";
+  import { useApp } from "#lib/context.ts";
+  import { examLabel, plural, shortDate } from "#lib/format.ts";
 
   const { study } = useApp();
 
@@ -54,6 +54,8 @@
     tick().then(() => document.getElementById(`plan-${courseId}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   }
   let showDone = $state<Record<string, boolean>>({});
+  /** Tasks opened to show all their to-dos. Every task starts folded to one row. */
+  let unfolded = $state<Record<string, boolean>>({});
 
   const focusByCourse = $derived(
     new Map((study.stats(1)?.byCourse ?? []).map((c) => [c.courseId, c])),
@@ -155,25 +157,48 @@
           {#if open === `task:${task.id}`}
             <TaskForm {study} courseId={course.id} {task} onDone={close} />
           {:else}
-            <div class="task">
+            {@const todos = study.todosOf(course.id, task.id)}
+            {@const isOpen = unfolded[task.id] ?? false}
+            <div class="task" class:open={isOpen}>
               <button
                 type="button"
                 class="tick"
                 aria-label="Mark {task.title} as done"
                 onclick={() => study.run((s) => completeTask(s, task.id))}
               ></button>
-              <div class="task-text">
+              <button
+                type="button"
+                class="task-text"
+                aria-expanded={isOpen}
+                aria-controls={isOpen ? `todos-${task.id}` : undefined}
+                onclick={() => (unfolded[task.id] = !isOpen)}
+              >
                 <strong>{task.title}</strong>
-              </div>
+                <span class="task-next">
+                  {#if todos.length > 0}Next: <MathText text={todos[0]?.text ?? ""} /> · {plural(todos.length, "to-do")}{:else}No to-dos yet{/if}
+                </span>
+              </button>
               <div class="row-actions">
                 <button type="button" class="small primary" onclick={() => study.startTask(task.id)}>Start</button>
                 <button type="button" class="small" onclick={() => (open = `plan:${task.id}`)}>Plan</button>
-                <button type="button" class="small ghost" onclick={() => (open = `task:${task.id}`)}>Edit</button>
+                <button
+                  type="button"
+                  class="chevron"
+                  aria-expanded={isOpen}
+                  aria-controls={isOpen ? `todos-${task.id}` : undefined}
+                  aria-label="{isOpen ? 'Fold' : 'Show the to-dos of'} {task.title}"
+                  onclick={() => (unfolded[task.id] = !isOpen)}
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" /></svg>
+                </button>
               </div>
             </div>
-            <div class="task-todos">
-              <TodoList {study} courseId={course.id} taskId={task.id} onPlan={(todo) => planCourse(course.id, todo)} />
-            </div>
+            {#if isOpen}
+              <div class="task-todos" id="todos-{task.id}">
+                <TodoList {study} courseId={course.id} taskId={task.id} onPlan={(todo) => planCourse(course.id, todo)} />
+                <button type="button" class="link edit-task" onclick={() => (open = `task:${task.id}`)}>Edit task</button>
+              </div>
+            {/if}
             {#if open === `plan:${task.id}`}
               <PlanForm {study} taskId={task.id} onDone={close} />
             {/if}
@@ -358,10 +383,74 @@
 
   .task-text {
     flex: 1 1 220px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 2px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
     line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .task-text:focus-visible,
+  .chevron:focus-visible {
+    outline: 3px solid var(--hs-accent);
+    outline-offset: 2px;
+  }
+
+  .task-next {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--hs-ink-muted);
+  }
+
+  .chevron {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--hs-ink-muted);
+    cursor: pointer;
+  }
+
+  .chevron:hover {
+    background: var(--hs-ground);
+  }
+
+  .chevron svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.15s;
+  }
+
+  .chevron path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .task.open .chevron svg {
+    transform: rotate(180deg);
+  }
+
+  .edit-task {
+    margin-top: 6px;
   }
 
 
