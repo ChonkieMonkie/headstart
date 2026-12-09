@@ -81,6 +81,12 @@
       : null,
   );
   const set = $derived(item ? study.setOf(item) : null);
+  /** A small look per item of the crate, for the row of slots above the prize. */
+  const slotLooks = $derived(
+    drops.map((d) =>
+      d.item ? lookFor(previewSpecies(d.item, study.mascot ?? "maple"), { [d.item.slot]: d.item.id }, study.catalog) : null,
+    ),
+  );
   /** "the lamp lights up" when this find added a layer to the set's cover. */
   const newLayer = $derived.by(() => {
     if (!set || !drop || drop.duplicate) return null;
@@ -243,6 +249,33 @@
 
   {#if phase === "revealed" && drop}
     <div class="reveal" style:--ray={rarityColors[drop.rarity].dot}>
+      {#if drops.length > 1}
+        <!-- One slot per item: filled in its rarity once shown, a dashed ? for the ones to come. -->
+        <div class="slots">
+          <ol aria-label="Items in this crate">
+            {#each drops as d, i (i)}
+              {#if i <= shown}
+                <li
+                  class="slot"
+                  class:current={i === shown}
+                  style:background={rarityColors[d.rarity].bg}
+                  style:border-color={rarityColors[d.rarity].dot}
+                  aria-label="Item {i + 1}: {d.item?.name ?? "Insight"}, {RARITY_LABEL[d.rarity]}"
+                >
+                  {#if slotLooks[i]}
+                    <Mascot look={slotLooks[i]} size={34} />
+                  {:else}
+                    <InsightIcon size={22} />
+                  {/if}
+                </li>
+              {:else}
+                <li class="slot later" aria-label="Item {i + 1}: still to come"><span aria-hidden="true">?</span></li>
+              {/if}
+            {/each}
+          </ol>
+          <p class="slots-text">Item {shown + 1} of {drops.length}{shown < drops.length - 1 ? " · the best comes last" : ""}</p>
+        </div>
+      {/if}
       <div class="burst">
         {#key revealKey}
           {#if animate}<RevealFx rarity={drop.rarity} color={rarityColors[drop.rarity].dot} />{/if}
@@ -285,9 +318,6 @@
           <p class="text">Part of the <b>{set.set.name}</b> set ({set.owned} of {set.total} found).</p>
           {#if newLayer}<p class="text layer"><b>{set.set.name}:</b> {newLayer}.</p>{/if}
           <div class="bar" aria-hidden="true"><div style:width="{(set.owned / set.total) * 100}%"></div></div>
-        {/if}
-        {#if drops.length > 1}
-          <p class="text small">Item {shown + 1} of {drops.length}{shown < drops.length - 1 ? ", the best comes last" : ""}</p>
         {/if}
         <div class="actions">
           {#if shown < drops.length - 1}
@@ -484,8 +514,63 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    align-content: center;
     justify-content: center;
     gap: 40px;
+  }
+
+  /* The row of slots for a crate with several items, above the prize and its details. */
+  .slots {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    /* The burst leaves room around the prize for its rays, so pull the row in. */
+    margin-bottom: -56px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .slots ol {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .slot {
+    --hs-mascot-shadow: #1b2236;
+    --hs-mascot-shadow-opacity: 0.13;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    border: 3px solid;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .slot.current {
+    outline: 2px solid var(--hs-focus-text);
+    outline-offset: 2px;
+  }
+
+  .slot.later {
+    border: 2px dashed var(--hs-focus-text-muted);
+    color: var(--hs-focus-text-muted);
+    font-weight: 800;
+  }
+
+  .slots-text {
+    margin: 0;
+    color: var(--hs-focus-text-muted);
+    font-size: 14px;
+    font-weight: 700;
   }
 
   .burst {

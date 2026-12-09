@@ -371,6 +371,7 @@
                     <span class="thumb none-thumb"><LazyMascot look={lookFor(mascot, without(slotFilter), catalog)} size={96} /></span>
                     <span class="item-name">None</span>
                     <span class="item-rarity muted">Take it off</span>
+                    <span class="ways" aria-hidden="true"></span>
                   </button>
                 </li>
               {/if}
@@ -393,7 +394,7 @@
                     <span class="thumb" style:background={owned ? MASCOT_TINTS[previewSpecies(item, mascot)] : "var(--hs-neutral-soft)"}>
                       <LazyMascot look={preview(item)} size={96} grey={!owned} />
                     </span>
-                    <span class="item-name">{item.name}</span>
+                    <span class="item-name" title={item.name}>{item.name}</span>
                     <span class="item-rarity" style:color={rarityColors[item.rarity].fg}>
                       {RARITY_LABEL[item.rarity]}{owned ? "" : " · not found"}
                     </span>
@@ -404,6 +405,8 @@
                           <span class="way" class:got={study.owned(way.id) > 0} style:--way={colourOf(way)}></span>
                         {/each}
                       </span>
+                    {:else}
+                      <span class="ways" aria-hidden="true"></span>
                     {/if}
                   </button>
                 </li>
@@ -537,10 +540,12 @@
 {/if}
 
 <style>
+  /* Always there, empty for a single colourway, so every card is as tall. */
   .ways {
     display: flex;
     gap: 4px;
     justify-content: center;
+    min-height: 10px;
   }
 
   .way {
@@ -890,8 +895,14 @@
     gap: 12px;
   }
 
+  /* Every card fills its grid cell, so a row is as tall as its tallest card. */
+  .grid > li {
+    display: flex;
+  }
+
   .item {
     width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -936,15 +947,23 @@
     position: relative;
   }
 
-  /* Worn: the accent ring and a "Wearing" tag. Picked for the detail: a dark ring. */
+  /*
+   * Worn: an accent ring a little outside the card and a "Wearing" tag. Picked for the
+   * detail: a dark ring the same way. The card itself keeps its rarity stripe and frame.
+   */
   .item.worn {
-    border-color: var(--hs-accent);
-    box-shadow: 0 0 0 1px var(--hs-accent);
+    outline: 2px solid var(--hs-accent);
+    outline-offset: 3px;
   }
 
   .item.picked:not(.worn) {
-    border-color: var(--hs-ink);
-    box-shadow: 0 0 0 1px var(--hs-ink);
+    outline: 2px solid var(--hs-ink);
+    outline-offset: 3px;
+  }
+
+  .item.worn:focus-visible,
+  .item.picked:focus-visible {
+    outline-width: 3px;
   }
 
   .wearing {
@@ -977,7 +996,15 @@
     border-radius: 12px;
   }
 
+  /* Room for two lines on every card; a longer name ends in an ellipsis. */
   .item-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-height: calc(2 * 1.25em);
+    line-height: 1.25;
     font-size: 14px;
     font-weight: 800;
     text-align: center;
