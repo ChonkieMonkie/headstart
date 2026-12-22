@@ -30,6 +30,11 @@ export const clockTime = (ms: number) => time.format(ms);
 /** "Tue 3 Nov" */
 export const shortDate = (ms: number) => dayMonth.format(ms);
 
+const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+/** "3 Nov" */
+export const dayAndMonth = (ms: number) => shortDay.format(ms);
+
 const weekdayDate = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
   day: "numeric",

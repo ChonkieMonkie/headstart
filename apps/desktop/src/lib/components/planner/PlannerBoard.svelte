@@ -136,9 +136,9 @@
     return localDayKey(new Date(y ?? 0, (m ?? 1) - 1, (d ?? 1) + n, 12).getTime());
   };
   const today = $derived(localDayKey(study.now));
-  const plans = $derived(days.flatMap((day) => study.plansOn(day)));
+  const plans = $derived(days.flatMap((day) => study.planning.plansOn(day)));
   // Slots left by sessions done at another time: a faint outline where they were.
-  const moved = $derived(days.flatMap((day) => study.movedSlots(day)));
+  const moved = $derived(days.flatMap((day) => study.planning.movedSlots(day)));
   // Sessions done without a plan show where they happened, once they have ended.
   const logged = $derived.by(() => {
     const state = study.state;
@@ -213,7 +213,7 @@
     const finish = () => {
       window.removeEventListener("pointermove", moveTo);
       window.removeEventListener("pointerup", finish);
-      window.removeEventListener("keydown", escape);
+      window.removeEventListener("keydown", onEscape);
       const d = drop;
       const r = dragging?.row;
       dragging = null;
@@ -221,7 +221,7 @@
       document.documentElement.classList.remove("reordering");
       if (d && r) openNew({ day: d.day, start: d.start, end: null }, { target: `task:${r.task.id}`, count: d.count });
     };
-    const escape = (e: KeyboardEvent) => {
+    const onEscape = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       drop = null;
       finish();
@@ -229,7 +229,7 @@
     document.documentElement.classList.add("reordering");
     window.addEventListener("pointermove", moveTo);
     window.addEventListener("pointerup", finish);
-    window.addEventListener("keydown", escape);
+    window.addEventListener("keydown", onEscape);
   }
 </script>
 

@@ -102,7 +102,7 @@
 
   async function addTodo(row: TaskToPlan): Promise<void> {
     if (!todoText.trim()) return;
-    error = await study.addTodo({ courseId: row.course.id, taskId: row.task.id, text: todoText });
+    error = await study.planning.addTodo({ courseId: row.course.id, taskId: row.task.id, text: todoText });
     if (!error) todoText = "";
   }
 
@@ -168,9 +168,9 @@
       {/if}
       {#if open === row.task.id}
         <div class="todos">
-          {#each study.todosOf(row.course.id, row.task.id) as todo (todo.id)}
+          {#each study.planning.todosOf(row.course.id, row.task.id) as todo (todo.id)}
             <label class="todo">
-              <input type="checkbox" checked={todo.done} onchange={() => study.toggleTodo(todo)} />
+              <input type="checkbox" checked={todo.done} onchange={() => study.planning.toggleTodo(todo)} />
               <span><MathText text={todo.text} /></span>
             </label>
           {:else}

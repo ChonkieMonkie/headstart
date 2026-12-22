@@ -157,7 +157,7 @@
           {#if open === `task:${task.id}`}
             <TaskForm {study} courseId={course.id} {task} onDone={close} />
           {:else}
-            {@const todos = study.todosOf(course.id, task.id)}
+            {@const todos = study.planning.todosOf(course.id, task.id)}
             {@const isOpen = unfolded[task.id] ?? false}
             <div class="task" class:open={isOpen}>
               <button
@@ -179,7 +179,7 @@
                 </span>
               </button>
               <div class="row-actions">
-                <button type="button" class="small primary" onclick={() => study.startTask(task.id)}>Start</button>
+                <button type="button" class="small primary" onclick={() => study.session.startTask(task.id)}>Start</button>
                 <button type="button" class="small" onclick={() => (open = `plan:${task.id}`)}>Plan</button>
                 <button
                   type="button"

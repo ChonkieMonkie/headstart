@@ -18,6 +18,7 @@
 // all study logic lives in the TypeScript `@headstart/core` package.
 
 mod apple_calendar;
+mod backup;
 mod calendar;
 mod dnd;
 mod export;
@@ -112,6 +113,9 @@ pub fn run() {
             dnd::dnd_status,
             dnd::dnd_set,
             dnd::dnd_open_setup,
+            backup::backup_start,
+            backup::backup_finish,
+            backup::open_backups,
             links::open_release_notes,
             take_launch_start,
             read_developer_token,

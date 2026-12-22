@@ -100,7 +100,7 @@
   /** What the notifications step says after the button, or null before it is pressed. */
   let notifyNote = $state<string | null>(null);
 
-  const buddy = $derived(study.mascot);
+  const buddy = $derived(study.buddy.mascot);
   const index = $derived(STEPS.findIndex((s) => s.id === step));
 
   async function show(to: Step): Promise<void> {
@@ -125,7 +125,7 @@
   }
 
   async function pickBuddy(mascot: MascotId): Promise<void> {
-    await study.chooseMascot(mascot);
+    await study.buddy.chooseMascot(mascot);
     await go("course");
   }
 
@@ -208,7 +208,7 @@
 
   async function startNow(): Promise<void> {
     onDone();
-    await study.start(taskId ? { taskId } : {});
+    await study.session.start(taskId ? { taskId } : {});
   }
 </script>
 
@@ -386,9 +386,9 @@
       </div>
     {:else}
       <div class="hello">
-        {#if study.look && buddy}
+        {#if study.buddy.look && buddy}
           <span class="art big" style:background={MASCOT_TINTS[buddy]}>
-            <Mascot look={study.look} mood="celebrate" size={150} />
+            <Mascot look={study.buddy.look} mood="celebrate" size={150} />
           </span>
         {/if}
         <h1 id="onboarding-h" tabindex="-1" bind:this={heading}>You are ready</h1>

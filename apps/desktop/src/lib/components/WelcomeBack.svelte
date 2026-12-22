@@ -24,18 +24,18 @@
 
   let { study }: { study: Study } = $props();
 
-  const weeks = $derived(study.weeks);
+  const weeks = $derived(study.rewards.weeks);
   const goal = $derived(weeks?.current.goal ?? 0);
   const usual = $derived(study.settings.studyDays);
-  const reviews = $derived(study.reviewsToday.length);
+  const reviews = $derived(study.reviews.reviewsToday.length);
 </script>
 
 {#if weeks?.welcomeBack}
   <section class="card" aria-labelledby="wb-h">
     <div class="top">
-      {#if study.look && study.mascot}
-        <div class="buddy" style:background={MASCOT_TINTS[study.mascot]}>
-          <Mascot look={study.look} mood="welcome" size={132} />
+      {#if study.buddy.look && study.buddy.mascot}
+        <div class="buddy" style:background={MASCOT_TINTS[study.buddy.mascot]}>
+          <Mascot look={study.buddy.look} mood="welcome" size={132} />
         </div>
       {/if}
       <div class="words">
@@ -48,7 +48,7 @@
       {#if goal < usual}
         <li><b>This week's goal is halved:</b> {plural(goal, "study day")}, not {usual}. Next week it is back to yours.</li>
       {/if}
-      {#if study.waitingCrates.length > 0}
+      {#if study.rewards.waitingCrates.length > 0}
         <li class="gift"><span><b>A Study Crate is waiting,</b> just for coming back.</span><a href="/crates">Open it</a></li>
       {/if}
       {#if reviews > 0}
@@ -56,8 +56,8 @@
       {/if}
     </ul>
     <div class="buttons">
-      <button type="button" class="primary" disabled={!study.ready} onclick={() => study.start({ auto: true, minutes: 5 })}>Start with just 5 minutes</button>
-      <button type="button" class="secondary" disabled={!study.ready} onclick={() => study.start({ auto: true })}>Start {study.settings.focusMinutes} min</button>
+      <button type="button" class="primary" disabled={!study.ready} onclick={() => study.session.start({ auto: true, minutes: 5 })}>Start with just 5 minutes</button>
+      <button type="button" class="secondary" disabled={!study.ready} onclick={() => study.session.start({ auto: true })}>Start {study.settings.focusMinutes} min</button>
     </div>
   </section>
 {/if}

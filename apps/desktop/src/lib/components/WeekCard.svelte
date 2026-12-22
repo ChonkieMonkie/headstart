@@ -28,11 +28,11 @@
   const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const WORDS = { studied: "studied", missed: "no session", ahead: "to come", rest: "rest day" };
 
-  const weeks = $derived(study.weeks);
+  const weeks = $derived(study.rewards.weeks);
   const week = $derived(weeks?.current ?? null);
   const left = $derived(week ? Math.max(0, week.goal - week.studyDays) : 0);
   /** Flames on the Streak Chest: one for each week of the run towards the next chest. */
-  const flames = $derived(study.streakFlames);
+  const flames = $derived(study.rewards.streakFlames);
   const lastWeek = $derived(weeks ? addDays(weeks.current.week, -7) : null);
   /** The one change written in the look back at last week. */
   const change = $derived(lastWeek ? (study.reflection(lastWeek)?.change ?? "") : "");

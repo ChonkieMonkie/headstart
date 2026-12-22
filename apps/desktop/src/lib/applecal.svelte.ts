@@ -17,8 +17,9 @@
 // Two-way sync with Apple Calendar on macOS. Every planned session becomes an
 // event in the user's chosen calendar (by default a new "Headstart" calendar
 // in iCloud, so it shows on the phone too). Moving or deleting the event in
-// Calendar moves or cancels the session here. Other chosen calendars show as
-// busy time. Which session belongs to which event is stored on this device
+// Calendar moves or cancels the session here. A calendar that is gone, or
+// several events gone at once, never cancels anything by itself: sync pauses,
+// or asks first. Other chosen calendars show as busy time. Which session belongs to which event is stored on this device
 // only, never in the event log.
 //
 // Sessions done without a plan always show in Headstart's own calendar. They
@@ -39,6 +40,7 @@ import {
   sessionTimes,
   updatePlan,
 } from "@headstart/core";
+import { getVersion } from "@tauri-apps/api/app";
 import { untrack } from "svelte";
 import type { Calendars } from "./calendars.svelte.ts";
 import { clockTime } from "./format.ts";
@@ -105,7 +107,20 @@ function load(): Saved {
   }
 }
 
+/** A planned block whose event is gone from Calendar, waiting for the user's answer. */
+export interface GoneBlock {
+  key: string;
+  title: string;
+  start: number;
+}
+
 const second = (ms: number) => Math.round(ms / 1000) * 1000;
+
+/** The calendar the sessions go to no longer exists, or its account is signed out. */
+class CalendarGone extends Error {
+  override message =
+    "Sync is paused: the calendar for your sessions is gone from Apple Calendar. Your plan is safe. Pick a calendar in Settings to start again.";
+}
 
 /** The app version that last ran on this computer (localStorage). */
 const VERSION_KEY = "headstart.appVersion";
@@ -120,6 +135,14 @@ export class AppleSync {
   error = $state<string | null>(null);
   /** The app was updated since it last ran, so a lost permission is most likely from the update. */
   updated = $state(false);
+  /**
+   * Blocks whose events disappeared together. One deleted event cancels its
+   * session; several at once are as likely a calendar that was cleared or is
+   * still loading, so the user is asked.
+   */
+  gone = $state<GoneBlock[]>([]);
+  /** The calendar for sessions no longer exists: nothing syncs until one is picked. */
+  calendarGone = $state(false);
   #busy: AppleEvent[] = [];
   #busyKey = "";
   #running = false;
@@ -198,7 +221,6 @@ export class AppleSync {
   /** Remembers the app version, to tell whether the app was updated since it last ran. */
   async #noteVersion(): Promise<void> {
     try {
-      const { getVersion } = await import("@tauri-apps/api/app");
       const version = await getVersion();
       const before = localStorage.getItem(VERSION_KEY);
       this.updated = before !== null && before !== version;
@@ -243,6 +265,9 @@ export class AppleSync {
   /** Stops syncing. Events already in Calendar stay there. */
   disconnect(): void {
     this.#save({ enabled: false, links: {}, missing: {}, logged: {} });
+    this.gone = [];
+    this.calendarGone = false;
+    this.error = null;
     this.#busy = [];
     this.calendarsStore.setAppleSource((from, to) => this.#busyBetween(from, to));
   }
@@ -261,6 +286,7 @@ export class AppleSync {
         logged: {},
         busyIds: this.saved.busyIds.filter((b) => b !== calendarId),
       });
+      this.gone = [];
       await this.sync();
       return null;
     } catch (error) {
@@ -280,6 +306,32 @@ export class AppleSync {
     this.schedule();
   }
 
+  /** "Cancel them": the sessions whose events are gone from Calendar are cancelled here too. */
+  async cancelGone(): Promise<void> {
+    const keys = new Set(this.gone.map((g) => g.key));
+    this.gone = [];
+    const plans = [...(this.study.state?.plans.values() ?? [])].filter(
+      (p) => keys.has(blockKey(p)) && !p.cancelled && p.sessionId === null,
+    );
+    for (const p of plans) await this.study.run((s) => cancelPlan(s, p.id));
+    this.#forgetLinks(keys);
+    await this.sync();
+  }
+
+  /** "Put them back": the sessions stay planned and get new events. */
+  async restoreGone(): Promise<void> {
+    const keys = new Set(this.gone.map((g) => g.key));
+    this.gone = [];
+    this.#forgetLinks(keys);
+    await this.sync();
+  }
+
+  #forgetLinks(keys: ReadonlySet<string>): void {
+    const keep = <T>(record: Record<string, T>) =>
+      Object.fromEntries(Object.entries(record).filter(([key]) => !keys.has(key)));
+    this.#save({ links: keep(this.saved.links), missing: keep(this.saved.missing) });
+  }
+
   schedule(): void {
     if (!untrack(() => this.on)) return;
     clearTimeout(this.#timer);
@@ -297,10 +349,12 @@ export class AppleSync {
     try {
       await this.#syncOnce(this.saved.calendarId);
       this.lastSync = Date.now();
+      this.calendarGone = false;
       this.error = null;
     } catch (error) {
-      this.error = String(error);
-      this.#log({ error: String(error) });
+      this.calendarGone = error instanceof CalendarGone;
+      this.error = error instanceof CalendarGone ? error.message : String(error);
+      this.#log({ error: this.error });
     } finally {
       this.#running = false;
       if (this.#again) {
@@ -313,6 +367,13 @@ export class AppleSync {
   async #syncOnce(calendarId: string): Promise<void> {
     const state = this.study.state;
     if (!state) return;
+    // Without its calendar every event looks deleted, so nothing is synced
+    // until the calendar is back or another one is picked.
+    this.calendars = await appleCalendar.list();
+    if (!this.calendars.some((c) => c.id === calendarId)) {
+      this.gone = [];
+      throw new CalendarGone();
+    }
     const now = Date.now();
     const from = now - 2 * DAY;
     const to = now + 90 * DAY;
@@ -345,6 +406,7 @@ export class AppleSync {
       relinked: 0,
       logged: 0,
     };
+    const gone: { key: string; group: Plan[]; title: string }[] = [];
     // One event per block (a session on its own is a block of one), from its
     // first session to the end of its last. Only sessions still to come count.
     const groups = new Map<string, Plan[]>();
@@ -368,7 +430,13 @@ export class AppleSync {
         // Calendar can give an event a new id when it syncs with iCloud, so look
         // it up by id, then by title and time, before calling it gone.
         const old = link;
-        const byId = await appleCalendar.get(old.eventId).catch(() => null);
+        let byId: AppleEvent | null;
+        try {
+          byId = await appleCalendar.get(old.eventId);
+        } catch {
+          // Calendar did not answer, which is not the same as deleted.
+          continue;
+        }
         const found =
           byId ??
           [...events.values()].find(
@@ -392,13 +460,13 @@ export class AppleSync {
             missing[key] = count;
             continue;
           }
-          delete links[key];
-          link = undefined;
           if (this.saved.twoWay) {
-            for (const p of group) await this.study.run((s) => cancelPlan(s, p.id));
-            log.cancelled += 1;
+            missing[key] = count;
+            gone.push({ key, group, title: old.title });
             continue;
           }
+          delete links[key];
+          link = undefined;
         }
       }
       if (link && event) {
@@ -431,6 +499,23 @@ export class AppleSync {
       linked.add(id);
     }
 
+    // One event deleted in Calendar cancels its session. When others are
+    // missing too, all of them wait for the user's answer, with their links kept.
+    const [only] = gone;
+    const asked = this.gone.some((g) => g.key === only?.key);
+    if (only && !asked && Object.keys(missing).length === 1) {
+      for (const p of only.group) await this.study.run((s) => cancelPlan(s, p.id));
+      delete links[only.key];
+      delete missing[only.key];
+      log.cancelled += 1;
+    } else {
+      this.gone = gone.map(({ key, group, title }) => ({
+        key,
+        title,
+        start: group[0]?.startAt ?? 0,
+      }));
+    }
+
     // Blocks that are no longer planned: a cancelled one leaves Calendar, one
     // that has started stays there as a record.
     for (const [key, link] of Object.entries(links)) {
@@ -442,10 +527,10 @@ export class AppleSync {
         // A session done at another time than planned: once it has ended, its
         // event moves to when it really happened, as in the week plan.
         const started = any.filter((p) => !p.cancelled);
-        const only = started.length === 1 ? started[0] : undefined;
-        const times = only ? sessionTimes(state, only, now) : null;
-        if (only && times) {
-          if (!only.sessionId || !state.sessions.has(only.sessionId)) continue;
+        const single = started.length === 1 ? started[0] : undefined;
+        const times = single ? sessionTimes(state, single, now) : null;
+        if (single && times) {
+          if (!single.sessionId || !state.sessions.has(single.sessionId)) continue;
           const { eventId, ...rest } = link;
           await appleCalendar
             .save({
@@ -554,7 +639,9 @@ export class AppleSync {
       course && task
         ? `${course.name} · ${task.title}`
         : (course?.name ?? task?.title ?? "Study session");
-    const todos = group.flatMap((p) => this.study.todosForPlan(p.id)).map((t) => `• ${t.text}`);
+    const todos = group
+      .flatMap((p) => this.study.planning.todosForPlan(p.id))
+      .map((t) => `• ${t.text}`);
     const sessions =
       group.length > 1
         ? `${group.length} × ${first.minutes} min with breaks: ${group.map((p) => clockTime(p.startAt)).join(", ")}`

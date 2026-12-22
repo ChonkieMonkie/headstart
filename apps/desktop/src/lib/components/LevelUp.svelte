@@ -28,26 +28,26 @@
 
   let { study }: { study: Study } = $props();
 
-  const up = $derived(study.levelUp);
-  const rescaled = $derived(study.levelsRescaled);
+  const up = $derived(study.rewards.levelUp);
+  const rescaled = $derived(study.rewards.levelsRescaled);
   const level = $derived(study.summary?.level ?? null);
 
   function onkeydown(event: KeyboardEvent): void {
     if (event.key !== "Escape") return;
-    if (rescaled) study.dismissLevelsRescaled();
-    else if (up) study.dismissLevelUp();
+    if (rescaled) study.rewards.dismissLevelsRescaled();
+    else if (up) study.rewards.dismissLevelUp();
   }
 </script>
 
 <svelte:window {onkeydown} />
 
 {#if rescaled}
-  <div class="backdrop" role="presentation" onclick={(e) => e.target === e.currentTarget && study.dismissLevelsRescaled()}>
+  <div class="backdrop" role="presentation" onclick={(e) => e.target === e.currentTarget && study.rewards.dismissLevelsRescaled()}>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lv100-h" aria-describedby="lv100-p">
       <div class="jump">
-        {#if study.rank}<RankBadge rankId={study.rank.id} size={46} />{/if}
+        {#if study.rewards.rank}<RankBadge rankId={study.rewards.rank.id} size={46} />{/if}
         <span class="old">{rescaled.oldLevel}</span>
-        <span class="arrow" aria-label="becomes">→</span>
+        <span class="arrow" role="img" aria-label="becomes">→</span>
         <span class="new">{rescaled.level}</span>
       </div>
       <h2 id="lv100-h" class="small">Levels now go up to 100</h2>
@@ -56,18 +56,18 @@
         is at level 100. Your crates and items stay as they were, and none of your Insight is taken away.
       </p>
       <!-- svelte-ignore a11y_autofocus -->
-      <button type="button" class="primary" autofocus onclick={() => study.dismissLevelsRescaled()}>Nice!</button>
+      <button type="button" class="primary" autofocus onclick={() => study.rewards.dismissLevelsRescaled()}>Nice!</button>
     </div>
   </div>
 {:else if up}
-  <div class="backdrop" role="presentation" onclick={(e) => e.target === e.currentTarget && study.dismissLevelUp()}>
+  <div class="backdrop" role="presentation" onclick={(e) => e.target === e.currentTarget && study.rewards.dismissLevelUp()}>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lv-h">
-      {#if study.look}
-        <div class="buddy"><Mascot look={study.look} mood="celebrate" size={128} label="" /></div>
+      {#if study.buddy.look}
+        <div class="buddy"><Mascot look={study.buddy.look} mood="celebrate" size={128} label="" /></div>
       {/if}
       <p class="eyebrow">Level up</p>
       <h2 id="lv-h">
-        {#if up.to - up.from > 1}Level {up.from} <span aria-label="to">→</span> {up.to}{:else}Level {up.to}{/if}
+        {#if up.to - up.from > 1}Level {up.from} <span role="img" aria-label="to">→</span> {up.to}{:else}Level {up.to}{/if}
       </h2>
       {#if up.rank}
         <RankBadge rankId={up.rank.id} size={72} glow />
@@ -81,7 +81,7 @@
         </div>
       {/if}
       <!-- svelte-ignore a11y_autofocus -->
-      <button type="button" class="primary" autofocus onclick={() => study.dismissLevelUp()}>Nice!</button>
+      <button type="button" class="primary" autofocus onclick={() => study.rewards.dismissLevelUp()}>Nice!</button>
     </div>
   </div>
 {/if}

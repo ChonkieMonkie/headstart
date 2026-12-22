@@ -71,7 +71,7 @@
     if (addDays(start, 6) < last) start = addDays(last, -6);
     return Array.from({ length: 7 }, (_, i) => addDays(start, i));
   });
-  const sessionsOn = (day: string) => study.plansOn(day).length;
+  const sessionsOn = (day: string) => study.planning.plansOn(day).length;
   const dayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric" });
 
   const weekLabel = $derived.by(() => {

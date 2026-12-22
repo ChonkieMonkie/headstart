@@ -33,7 +33,7 @@
   let { study }: { study: Study } = $props();
 
   // The completion does not change while this screen is open.
-  const done = untrack(() => study.completion);
+  const done = untrack(() => study.session.completion);
   const RATINGS = ["Scattered", "Distracted", "Okay", "Focused", "In the zone"];
 
   let recall = $state("");
@@ -81,7 +81,7 @@
     if (saving) return;
     saving = true;
     try {
-      error = await study.saveCompletion({ recall, question, mode, rating, done: ticked, nextTodo, taskDone });
+      error = await study.session.saveCompletion({ recall, question, mode, rating, done: ticked, nextTodo, taskDone });
     } catch (failure) {
       // Never leave the buttons switched off: say what went wrong, so saving
       // can be tried again (or the notes skipped).
@@ -97,9 +97,9 @@
   <main class="complete" aria-labelledby="complete-h">
     <div class="column">
       <header>
-        {#if study.look && study.mascot}
-          <div class="buddy" style:background={MASCOT_TINTS[study.mascot]}>
-            <Mascot look={study.look} mood="celebrate" size={140} />
+        {#if study.buddy.look && study.buddy.mascot}
+          <div class="buddy" style:background={MASCOT_TINTS[study.buddy.mascot]}>
+            <Mascot look={study.buddy.look} mood="celebrate" size={140} />
           </div>
         {/if}
         <div>
@@ -257,15 +257,15 @@
           {:else}
             <button type="submit" class="primary" disabled={saving}>Save and continue</button>
           {/if}
-          <button type="button" class="secondary" onclick={() => study.dismissCompletion()}>Skip notes</button>
-          {#if study.breakPending}
+          <button type="button" class="secondary" onclick={() => study.session.dismissCompletion()}>Skip notes</button>
+          {#if study.session.breakPending}
             <span class="break">
-              {study.breakPending.long ? "Long break" : "Break"}: {study.breakPending.minutes} min, starts when you are done
+              {study.session.breakPending.long ? "Long break" : "Break"}: {study.session.breakPending.minutes} min, starts when you are done
             </span>
-          {:else if study.breakTimer}
+          {:else if study.session.breakTimer}
             <span class="break" aria-live="off">
-              {study.breakTimer.long ? "Long break" : "Break"}: {formatDuration(study.remaining)} left
-              <button type="button" class="link" onclick={() => study.skipBreak()}>Skip break</button>
+              {study.session.breakTimer.long ? "Long break" : "Break"}: {formatDuration(study.session.remaining)} left
+              <button type="button" class="link" onclick={() => study.session.skipBreak()}>Skip break</button>
             </span>
           {/if}
         </div>

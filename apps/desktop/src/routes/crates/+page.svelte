@@ -36,11 +36,12 @@
   import { crateSoundOn, playHop, playReveal, setCrateSound } from "#lib/crateSound.ts";
   import { useApp } from "#lib/context.ts";
   import { plural } from "#lib/format.ts";
-  import type { OpenedCrate } from "#lib/study.svelte.ts";
+  import { lessMotion } from "#lib/motion.ts";
+  import type { OpenedCrate } from "#lib/study/rewards.svelte.ts";
 
   const { study } = useApp();
   const RARITY_LABEL = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
-  const reducedMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = $derived(lessMotion(study.settings.motion));
 
   /** closed → charging (hops, the glow climbs) → tell (trembles) → open (lid, bow, chest lid, door) → revealed. */
   let phase = $state<"closed" | "charging" | "tell" | "open" | "revealed">("closed");
@@ -60,11 +61,11 @@
   let sound = $state(crateSoundOn());
   let timers: ReturnType<typeof setTimeout>[] = [];
 
-  const waiting = $derived(study.waitingCrates);
+  const waiting = $derived(study.rewards.waitingCrates);
   const current = $derived(waiting[0] ?? null);
   const shownType = $derived<CrateType>(phase === "closed" ? (current?.type ?? "study") : openedType);
   const info = $derived(CRATE_INFO[shownType]);
-  const odds = $derived(study.oddsFor(shownType));
+  const odds = $derived(study.rewards.oddsFor(shownType));
   const plain = $derived(odds.filter((row) => row.guaranteedWithin === null));
   const guaranteed = $derived(odds.filter((row) => row.guaranteedWithin !== null));
   /** Items of a crate are shown one at a time, the best one last. */
@@ -73,18 +74,18 @@
   );
   const drop = $derived(drops[shown] ?? null);
   const item = $derived(drop?.item ?? null);
-  const species = $derived(item ? previewSpecies(item, study.mascot ?? "maple") : (study.mascot ?? "maple"));
-  const fitsMine = $derived(!!item && !!study.mascot && species === study.mascot);
+  const species = $derived(item ? previewSpecies(item, study.buddy.mascot ?? "maple") : (study.buddy.mascot ?? "maple"));
+  const fitsMine = $derived(!!item && !!study.buddy.mascot && species === study.buddy.mascot);
   const look = $derived(
     item
-      ? lookFor(species, { ...(fitsMine ? study.equippedOf(species) : {}), [item.slot]: item.id }, study.catalog)
+      ? lookFor(species, { ...(fitsMine ? study.buddy.equippedOf(species) : {}), [item.slot]: item.id }, study.rewards.catalog)
       : null,
   );
-  const set = $derived(item ? study.setOf(item) : null);
+  const set = $derived(item ? study.rewards.setOf(item) : null);
   /** A small look per item of the crate, for the row of slots above the prize. */
   const slotLooks = $derived(
     drops.map((d) =>
-      d.item ? lookFor(previewSpecies(d.item, study.mascot ?? "maple"), { [d.item.slot]: d.item.id }, study.catalog) : null,
+      d.item ? lookFor(previewSpecies(d.item, study.buddy.mascot ?? "maple"), { [d.item.slot]: d.item.id }, study.rewards.catalog) : null,
     ),
   );
   /** "the lamp lights up" when this find added a layer to the set's cover. */
@@ -130,7 +131,7 @@
     error = null;
     equipped = false;
     openedType = current.type;
-    const result = await study.openCrate(current.id);
+    const result = await study.rewards.openCrate(current.id);
     if (typeof result === "string") {
       error = result;
       return;
@@ -191,8 +192,8 @@
   }
 
   async function equipNow(): Promise<void> {
-    if (!item || !study.mascot) return;
-    const reason = await study.equip(study.mascot, item.slot, item.id);
+    if (!item || !study.buddy.mascot) return;
+    const reason = await study.buddy.equip(study.buddy.mascot, item.slot, item.id);
     error = reason;
     equipped = reason === null;
   }
@@ -392,7 +393,7 @@
               {#each crate.drops as d, i (i)}
                 <li>
                   <span class="dot" style:background={rarityColors[d.rarity].dot} aria-hidden="true"></span>
-                  {study.item(d.itemId)?.name ?? "Insight"}
+                  {study.rewards.item(d.itemId)?.name ?? "Insight"}
                   <span class="muted">{RARITY_LABEL[d.rarity]}{d.duplicate ? ` · +${d.stardust} Insight` : ""}</span>
                 </li>
               {/each}

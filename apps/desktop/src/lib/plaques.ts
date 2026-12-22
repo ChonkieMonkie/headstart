@@ -114,7 +114,7 @@ const card = (standing: PlaqueStanding): PlaqueCard => ({
 /** The plaques made for each course with an exam and for each set of items. */
 function madePlaques(study: Study): PlaqueCard[] {
   const one = (id: string, def: Omit<PlaqueDef, "id" | "metric" | "tiers">): PlaqueCard => {
-    const tier = study.plaqueTier(id);
+    const tier = study.rewards.plaqueTier(id);
     return {
       id,
       def: { ...def, id, metric: "sessions", tiers: [1] },
@@ -125,7 +125,9 @@ function madePlaques(study: Study): PlaqueCard[] {
     };
   };
   const exams = [...study.courses, ...study.archivedCourses]
-    .filter((course) => course.examDate !== null || study.plaqueTier(`exam:${course.id}`) > 0)
+    .filter(
+      (course) => course.examDate !== null || study.rewards.plaqueTier(`exam:${course.id}`) > 0,
+    )
     .map((course) =>
       one(`exam:${course.id}`, {
         name: `Exam Ready: ${course.name}`,
@@ -147,7 +149,7 @@ function madePlaques(study: Study): PlaqueCard[] {
 
 /** Every plaque for the wall: the shipped ones in their order, then the made ones. */
 export function plaqueCards(study: Study): PlaqueCard[] {
-  return [...study.plaques.map(card), ...madePlaques(study)];
+  return [...study.rewards.plaques.map(card), ...madePlaques(study)];
 }
 
 /** One plaque by id, for the rows that tell about a new tier. */

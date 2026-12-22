@@ -36,7 +36,7 @@
   <p class="meta">They cheer you on, nudge you when a session is due and wear what you earn from crates.</p>
   <div class="options">
     {#each MASCOTS as mascot (mascot)}
-      <button type="button" class="option" onclick={() => study.chooseMascot(mascot)}>
+      <button type="button" class="option" onclick={() => study.buddy.chooseMascot(mascot)}>
         <span class="art" style:background={MASCOT_TINTS[mascot]}>
           <Mascot look={lookFor(mascot, {}, items)} mood="welcome" size={132} label="" />
         </span>

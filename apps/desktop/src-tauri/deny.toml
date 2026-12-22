@@ -14,8 +14,20 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-# cargo-deny configuration. CI runs `cargo deny check licenses` so that no Rust
-# crate with a licence incompatible with GPL-3.0-or-later slips in.
+# cargo-deny configuration. CI runs `cargo deny check licenses advisories`, so
+# that no Rust crate with a licence incompatible with GPL-3.0-or-later or with a
+# known vulnerability slips in.
+
+[advisories]
+version = 2
+# Unmaintained crates count only when Headstart depends on them itself.
+unmaintained = "workspace"
+ignore = [
+  # Needs a crafted database and -wal file from someone else. Headstart opens only
+  # the ones it wrote itself, in its own data folder. Remove once tauri-plugin-sql
+  # moves to an sqlx with SQLite 3.54.
+  { id = "RUSTSEC-2026-0459", reason = "Headstart opens only databases it wrote itself" },
+]
 
 [licenses]
 version = 2

@@ -56,7 +56,7 @@
   /** Bumped to reset the pickers after "Plan a new session…" was chosen. */
   let resets = $state(0);
 
-  const all = $derived(study.allTodosOf(courseId).filter((t) => t.taskId === taskId));
+  const all = $derived(study.planning.allTodosOf(courseId).filter((t) => t.taskId === taskId));
   const open = $derived(all.filter((t) => !t.done));
   const done = $derived(all.filter((t) => t.done));
   const course = $derived(study.course(courseId));
@@ -64,12 +64,12 @@
   /** Sessions a to-do can go to: the running one and planned ones for this course or none. */
   const sessionGroups = $derived.by(() => {
     const options: { value: string; label: string; hint?: string }[] = [{ value: "", label: "Add to a session" }];
-    const active = study.active;
+    const active = study.session.active;
     if (active && (active.courseId === null || active.courseId === courseId)) {
       options.push({ value: `session:${active.sessionId}`, label: "The running session" });
     }
     const today = new Date(study.now).toDateString();
-    for (const plan of study.openPlans) {
+    for (const plan of study.planning.openPlans) {
       if (plan.courseId !== null && plan.courseId !== courseId) continue;
       const day = new Date(plan.startAt).toDateString() === today ? "Today" : shortDate(plan.startAt);
       const what = plan.taskId ? (study.task(plan.taskId)?.title ?? "") : "";
@@ -83,7 +83,7 @@
   // same course (another task, or the course's other to-dos).
   async function drop({ id, after, before, group }: Drop): Promise<void> {
     const toTask = group === null ? undefined : group === "" ? null : group;
-    error = await study.moveTodo(id, { after, before, ...(toTask !== undefined ? { taskId: toTask } : {}) });
+    error = await study.planning.moveTodo(id, { after, before, ...(toTask !== undefined ? { taskId: toTask } : {}) });
   }
   const keys = new KeyboardMove(drop, (id) => open.find((t) => t.id === id)?.text ?? "To-do");
 
@@ -95,12 +95,12 @@
 
   async function add(): Promise<void> {
     if (!text.trim()) return;
-    error = await study.addTodo({ courseId, taskId, text });
+    error = await study.planning.addTodo({ courseId, taskId, text });
     if (!error) text = "";
   }
 
   async function saveEdit(todo: Todo): Promise<void> {
-    if (draft.trim() && draft !== todo.text) error = await study.editTodo(todo.id, draft);
+    if (draft.trim() && draft !== todo.text) error = await study.planning.editTodo(todo.id, draft);
     editing = null;
   }
 
@@ -112,7 +112,7 @@
     }
     const [kind, id] = value.split(":");
     const target = kind === "plan" && id ? { planId: id } : kind === "session" && id ? { sessionId: id } : null;
-    error = await study.assignTodo(todo.id, target);
+    error = await study.planning.assignTodo(todo.id, target);
   }
 </script>
 
@@ -131,7 +131,7 @@
           <input
             type="checkbox"
             aria-label="Done: {todo.text}"
-            onchange={() => study.toggleTodo(todo)}
+            onchange={() => study.planning.toggleTodo(todo)}
           />
           {#if editing === todo.id}
             <form
@@ -182,7 +182,7 @@
               {/key}
             </span>
           {/if}
-          <button type="button" class="remove" aria-label="Remove {todo.text}" title="Remove" onclick={() => study.removeTodo(todo.id)}>
+          <button type="button" class="remove" aria-label="Remove {todo.text}" title="Remove" onclick={() => study.planning.removeTodo(todo.id)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
           </button>
         </li>
@@ -216,7 +216,7 @@
       <ul class="done">
         {#each done as todo (todo.id)}
           <li>
-            <input type="checkbox" checked aria-label="Not done: {todo.text}" onchange={() => study.toggleTodo(todo)} />
+            <input type="checkbox" checked aria-label="Not done: {todo.text}" onchange={() => study.planning.toggleTodo(todo)} />
             <s><MathText text={todo.text} /></s>
           </li>
         {/each}

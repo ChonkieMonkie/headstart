@@ -46,7 +46,7 @@
   const members = $derived(items.filter((i) => i.set === setId && i.slot !== "background" && !i.grantOnly));
   const ownedCount = $derived.by(() => {
     void study.version;
-    return members.filter((i) => study.owned(i.id) > 0).length;
+    return members.filter((i) => study.rewards.owned(i.id) > 0).length;
   });
   const stage = $derived(coverStage(ownedCount, members.length));
 
@@ -63,16 +63,16 @@
     busy = true;
     const goal = neededFor(Math.max(0, Math.min(5, target)), members.length);
     let error: string | null = null;
-    const owned = members.filter((i) => study.owned(i.id) > 0);
-    const missing = members.filter((i) => study.owned(i.id) === 0);
+    const owned = members.filter((i) => study.rewards.owned(i.id) > 0);
+    const missing = members.filter((i) => study.rewards.owned(i.id) === 0);
     if (owned.length < goal) {
       for (const item of missing.slice(0, goal - owned.length)) {
-        error = await study.dev((_, c) => developer.giveItem(item.id, c));
+        error = await study.devtools.dev((_, c) => developer.giveItem(item.id, c));
         if (error) break;
       }
     } else {
       for (const item of owned.slice(goal).reverse()) {
-        error = await study.dev((st, c) => developer.takeItem(st, item.id, c));
+        error = await study.devtools.dev((st, c) => developer.takeItem(st, item.id, c));
         if (error) break;
       }
     }
@@ -99,21 +99,21 @@
   const say = (error: string | null, done: string) => (message = error ?? done);
 
   async function claim(): Promise<void> {
-    const result = await study.claimDeveloperGrants();
+    const result = await study.devtools.claimDeveloperGrants();
     claimed = result.items;
     message = result.error;
   }
 
   async function wearClaimed(): Promise<void> {
-    const mascot = study.mascot;
+    const mascot = study.buddy.mascot;
     if (!mascot) return;
-    for (const item of claimed) await study.equip(mascot, item.slot, item.id);
+    for (const item of claimed) await study.buddy.equip(mascot, item.slot, item.id);
     message = "Put on.";
   }
 
   const claimedLook = $derived(
-    study.mascot && claimed.length > 0
-      ? lookFor(study.mascot, { ...study.equippedOf(study.mascot), ...Object.fromEntries(claimed.map((i) => [i.slot, i.id])) }, items)
+    study.buddy.mascot && claimed.length > 0
+      ? lookFor(study.buddy.mascot, { ...study.buddy.equippedOf(study.buddy.mascot), ...Object.fromEntries(claimed.map((i) => [i.slot, i.id])) }, items)
       : null,
   );
 </script>
@@ -134,35 +134,35 @@
       <p class="eyebrow">Developer</p>
       <!-- Focus starts here, not on the profile switch, so no button looks picked by mistake. -->
       <!-- svelte-ignore a11y_autofocus -->
-      <h2 id="dev-h" tabindex="-1" autofocus>{study.profile === "debug" ? "Debug profile" : "Real profile"}</h2>
+      <h2 id="dev-h" tabindex="-1" autofocus>{study.devtools.profile === "debug" ? "Debug profile" : "Real profile"}</h2>
     </div>
     <div class="switch" role="group" aria-label="Profile">
       {#each [["real", "Real"], ["debug", "Debug"]] as const as [profile, label] (profile)}
         <button
           type="button"
-          aria-pressed={study.profile === profile}
+          aria-pressed={study.devtools.profile === profile}
           class="segment"
           class:debug={profile === "debug"}
-          onclick={() => study.profile !== profile && say(study.switchProfile(profile), "")}>{label}</button
+          onclick={() => study.devtools.profile !== profile && say(study.devtools.switchProfile(profile), "")}>{label}</button
         >
       {/each}
     </div>
   </header>
 
-  {#if study.profile === "real"}
+  {#if study.devtools.profile === "real"}
     <section>
       <h3>Developer items</h3>
       {#if claimedLook}
         <div class="reveal">
-          <div class="stage" style:background={MASCOT_TINTS[study.mascot ?? "maple"]}><Mascot look={claimedLook} mood="celebrate" size={180} /></div>
+          <div class="stage" style:background={MASCOT_TINTS[study.buddy.mascot ?? "maple"]}><Mascot look={claimedLook} mood="celebrate" size={180} /></div>
           <div>
             <p class="exotic">Exotic</p>
             <p class="big">{claimed.map((i) => i.name).join(" and ")} {claimed.length === 1 ? "is" : "are"} yours.</p>
             <button type="button" class="primary" onclick={wearClaimed}>Put {claimed.length === 1 ? "it" : "them"} on</button>
           </div>
         </div>
-      {:else if study.unclaimedGrants.length > 0}
-        <p>Signed for this installation: {study.unclaimedGrants.map((i) => i.name).join(", ")}.</p>
+      {:else if study.devtools.unclaimedGrants.length > 0}
+        <p>Signed for this installation: {study.devtools.unclaimedGrants.map((i) => i.name).join(", ")}.</p>
         <button type="button" class="primary" onclick={claim}>Claim</button>
       {:else}
         <p class="muted">Every grant in the token is claimed.</p>
@@ -174,8 +174,8 @@
       <h3>Items</h3>
       <div class="row">
         <Select bind:value={itemId} groups={itemGroups} label="Item" />
-        <button type="button" onclick={async () => say(await study.dev((_, c) => developer.giveItem(itemId, c)), "Given.")}>Give</button>
-        <button type="button" onclick={async () => say(await study.dev((s, c) => developer.takeItem(s, itemId, c)), "Taken.")}>Take</button>
+        <button type="button" onclick={async () => say(await study.devtools.dev((_, c) => developer.giveItem(itemId, c)), "Given.")}>Give</button>
+        <button type="button" onclick={async () => say(await study.devtools.dev((s, c) => developer.takeItem(s, itemId, c)), "Taken.")}>Take</button>
       </div>
     </section>
     <section>
@@ -196,31 +196,31 @@
       <h3>Crates, Insight and XP</h3>
       <div class="row">
         <Select bind:value={crateType} groups={crateGroups} label="Crate" />
-        <button type="button" onclick={async () => say(await study.dev((_, c) => developer.addCrate(`dev:${study.newId()}`, crateType, c)), "Crate added.")}>Add crate</button>
+        <button type="button" onclick={async () => say(await study.devtools.dev((_, c) => developer.addCrate(`dev:${study.newId()}`, crateType, c)), "Crate added.")}>Add crate</button>
       </div>
       <div class="row">
         <input type="number" min="0" step="100" bind:value={stardust} aria-label="Insight" />
-        <button type="button" onclick={async () => say(await study.dev((_, c) => developer.setStardust(Number(stardust), c)), "Insight set.")}>Set Insight</button>
-        <button type="button" onclick={async () => say(await study.dev((_, c) => developer.addXp(100, c)), "+100 XP.")}>+100 XP</button>
-        <button type="button" onclick={async () => say(await study.dev((_, c) => developer.addXp(1000, c)), "+1000 XP.")}>+1000 XP</button>
+        <button type="button" onclick={async () => say(await study.devtools.dev((_, c) => developer.setStardust(Number(stardust), c)), "Insight set.")}>Set Insight</button>
+        <button type="button" onclick={async () => say(await study.devtools.dev((_, c) => developer.addXp(100, c)), "+100 XP.")}>+100 XP</button>
+        <button type="button" onclick={async () => say(await study.devtools.dev((_, c) => developer.addXp(1000, c)), "+1000 XP.")}>+1000 XP</button>
       </div>
     </section>
     <section>
-      <h3>Clock <span class="muted">{days(study.clockOffset)}</span></h3>
+      <h3>Clock <span class="muted">{days(study.devtools.clockOffset)}</span></h3>
       <div class="row">
-        <button type="button" onclick={() => say(study.jumpClock(HOUR), "")}>+1 hour</button>
-        <button type="button" onclick={() => say(study.jumpClock(24 * HOUR), "")}>+1 day</button>
-        <button type="button" onclick={() => say(study.jumpClock(7 * 24 * HOUR), "")}>+1 week</button>
-        <button type="button" disabled={study.clockOffset === 0} onclick={() => say(study.jumpClock(null), "")}>Back to now</button>
+        <button type="button" onclick={() => say(study.devtools.jumpClock(HOUR), "")}>+1 hour</button>
+        <button type="button" onclick={() => say(study.devtools.jumpClock(24 * HOUR), "")}>+1 day</button>
+        <button type="button" onclick={() => say(study.devtools.jumpClock(7 * 24 * HOUR), "")}>+1 week</button>
+        <button type="button" disabled={study.devtools.clockOffset === 0} onclick={() => say(study.devtools.jumpClock(null), "")}>Back to now</button>
       </div>
       <p class="muted">Only this profile's clock moves. The app reopens.</p>
     </section>
     <section>
       <h3>Whole profile</h3>
       <div class="row">
-        <button type="button" onclick={async () => say(await study.simulateWeek(), "")}>Simulate a week</button>
+        <button type="button" onclick={async () => say(await study.devtools.simulateWeek(), "")}>Simulate a week</button>
         {#if confirmingReset}
-          <button type="button" class="danger" onclick={async () => say(await study.resetDebugProfile(), "")}>Yes, empty the debug profile</button>
+          <button type="button" class="danger" onclick={async () => say(await study.devtools.resetDebugProfile(), "")}>Yes, empty the debug profile</button>
           <button type="button" onclick={() => (confirmingReset = false)}>Keep it</button>
         {:else}
           <button type="button" onclick={() => (confirmingReset = true)}>Reset debug profile</button>

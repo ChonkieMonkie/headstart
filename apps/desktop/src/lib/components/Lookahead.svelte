@@ -33,7 +33,6 @@
   let { onClose }: { onClose: () => void } = $props();
   const { study, calendars } = useApp();
   const MINUTE = 60_000;
-  const DAY = 24 * 60 * MINUTE;
   const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -196,7 +195,7 @@
   {#if step === 1}
     <h2 id="flow-title">Last week</h2>
     <div class="mascot-row">
-      {#if study.look}<div class="mascot"><Mascot look={study.look} mood="celebrate" size={104} /></div>{/if}
+      {#if study.buddy.look}<div class="mascot"><Mascot look={study.buddy.look} mood="celebrate" size={104} /></div>{/if}
       <p class="bubble">{lastWeekLine}</p>
     </div>
     <div class="tiles">
@@ -289,7 +288,7 @@
       <p class="sub">You can change this any time.</p>
     </div>
     <div class="mascot-row">
-      {#if study.look}<div class="mascot small"><Mascot look={study.look} mood="idle" size={76} /></div>{/if}
+      {#if study.buddy.look}<div class="mascot small"><Mascot look={study.buddy.look} mood="idle" size={76} /></div>{/if}
       <p class="bubble">{goalLine}</p>
     </div>
     <div class="foot">

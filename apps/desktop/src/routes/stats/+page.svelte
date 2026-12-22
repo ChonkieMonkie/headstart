@@ -32,7 +32,7 @@
   import StatsPrint from "#lib/components/stats/StatsPrint.svelte";
   import TrendLine from "#lib/components/stats/TrendLine.svelte";
   import { useApp } from "#lib/context.ts";
-  import { examLabel, plural, shortDate, weekdayOf } from "#lib/format.ts";
+  import { dayAndMonth, examLabel, plural, shortDate, weekdayOf } from "#lib/format.ts";
   import { MODE_COLORS, MODE_LABELS } from "#lib/modes.ts";
   import { printPage, saveExport } from "#lib/shell.ts";
   import { exportName } from "@headstart/core";
@@ -60,14 +60,19 @@
 
   const range = $derived.by(() => {
     if (preset !== "custom") return study.rangeOf(preset);
-    const a = customFrom <= customTo ? customFrom : customTo;
-    const b = customFrom <= customTo ? customTo : customFrom;
+    const a = [customFrom, customTo].sort()[0] ?? customFrom;
+    const b = a === customFrom ? customTo : customFrom;
     const next = new Date(startOfDay(b));
     next.setDate(next.getDate() + 1);
     return { from: startOfDay(a), to: next.getTime() };
   });
   const filter = $derived({ ...range, courseIds: picked, ...(grouping ? { grouping } : {}) });
   const report = $derived(study.statsFor(filter));
+
+  function pickPreset(id: StatsPreset): void {
+    preset = id;
+    grouping = null;
+  }
 
   // Courses for the chips: active ones, then archived ones (finished courses count too).
   const chipCourses = $derived([...study.courses, ...study.archivedCourses]);
@@ -97,20 +102,25 @@
   );
   const coursesLabel = $derived(picked === null ? "all courses" : picked.map((id) => nameOf(id)).join(", "));
 
-  /** Every n-th column gets a label, so at most about 12 show. */
-  const every = $derived(Math.max(1, Math.ceil((report?.buckets.length ?? 1) / 12)));
+  /** Room for one label under the chart: "Tue", "W35", "25 Aug" or "Tue 25 Aug". */
+  const labelGap = $derived.by(() => {
+    const columns = report?.buckets.length ?? 0;
+    if (report?.grouping === "week") return 56;
+    return columns <= 7 ? 36 : columns <= 14 ? 84 : 60;
+  });
+  /** The label of a column, or (with index -1) its full name for the tooltip and the table. */
   function labelOf(key: string, i: number): string {
     if (!report) return "";
     const ms = startOfDay(key);
     const last = i === report.buckets.length - 1;
-    if (i >= 0 && !last && i % every !== 0) return "";
     if (report.grouping === "week") {
       if (i < 0) return `Week of ${shortDate(ms)}`;
       return last && key <= today && today < localDayKey(ms + 7 * 86_400_000) ? "This wk" : `W${weekNumber(key)}`;
     }
     if (i < 0) return shortDate(ms);
     if (key === today) return "Today";
-    return report.buckets.length <= 7 ? weekdayOf(key) : shortDate(ms);
+    if (report.buckets.length <= 7) return weekdayOf(key);
+    return report.buckets.length <= 14 ? shortDate(ms) : dayAndMonth(ms);
   }
   function weekNumber(monday: string): number {
     const thursday = new Date(`${monday}T12:00:00Z`);
@@ -171,6 +181,11 @@
   let includeNotes = $state(false);
   let exportNote = $state<string | null>(null);
 
+  function toggleMenu(): void {
+    menuOpen = !menuOpen;
+    csvOpen = false;
+  }
+
   async function saveCsv(): Promise<void> {
     exportNote = null;
     try {
@@ -209,7 +224,7 @@
     <p class="lead">Everything here is counted from your own sessions, on this computer.</p>
   </div>
   <div class="export">
-    <button type="button" class="secondary" aria-expanded={menuOpen} aria-haspopup="menu" onclick={() => ((menuOpen = !menuOpen), (csvOpen = false))}>
+    <button type="button" class="secondary" aria-expanded={menuOpen} aria-haspopup="menu" onclick={toggleMenu}>
       Export
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
     </button>
@@ -242,7 +257,7 @@
 <div class="filters">
   <div class="segments" role="group" aria-label="Range">
     {#each PRESETS as p (p.id)}
-      <button type="button" aria-pressed={preset === p.id} onclick={() => ((preset = p.id), (grouping = null))}>{p.label}</button>
+      <button type="button" aria-pressed={preset === p.id} onclick={() => pickPreset(p.id)}>{p.label}</button>
     {/each}
   </div>
   <span class="range">{rangeLabel}</span>
@@ -298,7 +313,7 @@
             </tbody>
           </table>
         {:else}
-          <StackedBars buckets={report.buckets} {colorOf} {nameOf} {labelOf} />
+          <StackedBars buckets={report.buckets} {colorOf} {nameOf} {labelOf} {labelGap} />
         {/if}
         <div class="legend">
           {#each report.byCourse as c (c.courseId ?? "none")}<span><span class="dot" style:background={colorOf(c.courseId)} aria-hidden="true"></span>{fullNameOf(c.courseId)}</span>{/each}

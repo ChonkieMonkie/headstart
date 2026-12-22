@@ -80,12 +80,12 @@
   let selectedId = $state<string | null>(null);
   let message = $state<string | null>(null);
 
-  const mascot = $derived(study.mascot);
-  const equipped = $derived(mascot ? study.equippedOf(mascot) : {});
+  const mascot = $derived(study.buddy.mascot);
+  const equipped = $derived(mascot ? study.buddy.equippedOf(mascot) : {});
   const stardust = $derived(study.summary?.stardust ?? 0);
 
   /** The catalogue once per change, not once per card (it filters about 1,000 items). */
-  const catalog = $derived(study.catalog);
+  const catalog = $derived(study.rewards.catalog);
   const sorted = $derived(
     [...catalog].sort(
       (a, b) =>
@@ -99,14 +99,14 @@
     sorted.filter(
       (item) =>
         (!mascot || itemFits(item, mascot)) &&
-        (item.dropsFromCrates !== false || item.slot === "background" || study.owned(item.id) > 0),
+        (item.dropsFromCrates !== false || item.slot === "background" || study.rewards.owned(item.id) > 0),
     ),
   );
   /** How many the user has per slot, for the slot menu. */
   const ownedCount = $derived.by(() => {
     const counts = new Map<Slot | "all", number>([["all", 0]]);
     for (const item of wearableItems) {
-      if (study.owned(item.id) === 0) continue;
+      if (study.rewards.owned(item.id) === 0) continue;
       counts.set(item.slot, (counts.get(item.slot) ?? 0) + 1);
       counts.set("all", (counts.get("all") ?? 0) + 1);
     }
@@ -115,13 +115,13 @@
   const shown = $derived(
     wearableItems.filter((item) => {
       if (slotFilter !== "all" && item.slot !== slotFilter) return false;
-      const owned = study.owned(item.id) > 0;
+      const owned = study.rewards.owned(item.id) > 0;
       if (found === "found") return owned;
       if (found === "missing") return !owned;
       return true;
     }),
   );
-  const selected = $derived(study.item(selectedId));
+  const selected = $derived(study.rewards.item(selectedId));
 
   /**
    * Colourways of one design share a card: the same shape in the same slot and
@@ -166,7 +166,7 @@
     }
     return [...seen]
       .map(([key, items]) => {
-        const lead = items.find(isWorn) ?? items.find((i) => study.owned(i.id) > 0) ?? items[0]!;
+        const lead = items.find(isWorn) ?? items.find((i) => study.rewards.owned(i.id) > 0) ?? (items[0] as Item);
         const all = colourways.get(key) ?? items;
         return { key, lead, all, worn: all.some(isWorn) };
       })
@@ -188,7 +188,7 @@
 
   async function equip(slot: Slot, itemId: string | null): Promise<void> {
     if (!mascot) return;
-    message = await study.equip(mascot, slot, itemId);
+    message = await study.buddy.equip(mascot, slot, itemId);
   }
 
   /** The outfit with one slot empty, for the None card. */
@@ -201,7 +201,7 @@
   /** A click on a card shows it in the detail, and puts on an item you have. */
   function pick(item: Item): void {
     selectedId = item.id;
-    if (study.owned(item.id) > 0 && mascot && itemFits(item, mascot) && !isWorn(item)) equip(item.slot, item.id);
+    if (study.rewards.owned(item.id) > 0 && mascot && itemFits(item, mascot) && !isWorn(item)) equip(item.slot, item.id);
   }
 
   const SLOT_EMPTY: Record<Slot, string> = {
@@ -216,7 +216,7 @@
   const waiting = $derived(study.summary?.cratesWaiting ?? 0);
 
   async function craft(item: Item): Promise<void> {
-    const reason = await study.craft(item.id);
+    const reason = await study.rewards.craft(item.id);
     message = reason ?? `${item.name} crafted for ${craftCost(item)} Insight.`;
   }
 
@@ -234,7 +234,7 @@
     <h1>Collection</h1>
   </div>
   <div class="pills">
-    <span class="pill">{study.collection.owned} of {study.collection.total} items</span>
+    <span class="pill">{study.rewards.collection.owned} of {study.rewards.collection.total} items</span>
     <span class="pill">{stardust} <InsightIcon size={14} /> Insight</span>
   </div>
 </header>
@@ -265,18 +265,18 @@
 
 {#if tab === "wardrobe"}
   <div class="wardrobe" role="tabpanel" id="panel-wardrobe" aria-labelledby="tab-wardrobe">
-    {#if !mascot || !study.look}
+    {#if !mascot || !study.buddy.look}
       <BuddyPicker {study} />
     {:else}
       <section class="card stagebox" aria-label="{MASCOT_NAMES[mascot]} preview">
         <div class="preview" style:background={MASCOT_TINTS[mascot]}>
-          <Mascot look={study.look} {mood} size={220} />
+          <Mascot look={study.buddy.look} {mood} size={220} />
         </div>
         <div class="group">
           <h2>Mascot</h2>
           <div class="chips">
             {#each MASCOTS as m (m)}
-              <button type="button" class="chip" aria-pressed={m === mascot} onclick={() => study.chooseMascot(m)}>
+              <button type="button" class="chip" aria-pressed={m === mascot} onclick={() => study.buddy.chooseMascot(m)}>
                 {MASCOT_NAMES[m]} <span class="muted">the {MASCOT_SPECIES[m]}</span>
               </button>
             {/each}
@@ -309,7 +309,7 @@
                 selectedId = null;
               }}
             >
-              {name} <span class="slot-count" aria-label="{n} found">{n}</span>
+              {name} <span class="slot-count" role="img" aria-label="{n} found">{n}</span>
             </button>
           {/each}
         </div>
@@ -377,7 +377,7 @@
               {/if}
               {#each cards as card (card.key)}
                 {@const item = card.lead}
-                {@const owned = study.owned(item.id) > 0}
+                {@const owned = study.rewards.owned(item.id) > 0}
                 <li>
                   <button
                     type="button"
@@ -399,10 +399,10 @@
                       {RARITY_LABEL[item.rarity]}{owned ? "" : " · not found"}
                     </span>
                     {#if card.all.length > 1}
-                      {@const got = card.all.filter((i) => study.owned(i.id) > 0).length}
+                      {@const got = card.all.filter((i) => study.rewards.owned(i.id) > 0).length}
                       <span class="ways" aria-hidden="true" title="{got} of {card.all.length} colourways found">
                         {#each card.all as way (way.id)}
-                          <span class="way" class:got={study.owned(way.id) > 0} style:--way={colourOf(way)}></span>
+                          <span class="way" class:got={study.rewards.owned(way.id) > 0} style:--way={colourOf(way)}></span>
                         {/each}
                       </span>
                     {:else}
@@ -415,9 +415,9 @@
           {/if}
 
         {#if selected}
-          {@const owned = study.owned(selected.id) > 0}
+          {@const owned = study.rewards.owned(selected.id) > 0}
           {@const blocker = craftBlocker(selected, stardust, study.state?.inventory ?? new Map(), study.context.crates)}
-          {@const set = study.setOf(selected)}
+          {@const set = study.rewards.setOf(selected)}
           <aside class="card detail" aria-label="{selected.name}">
             <div class="detail-art" style:background={MASCOT_TINTS[previewSpecies(selected, mascot ?? "maple")]}>
               <Mascot look={preview(selected)} size={200} grey={!owned} />
@@ -441,7 +441,7 @@
                     aria-pressed={way.id === selected.id}
                     onclick={() => (selectedId = way.id)}
                   >
-                    <span class="way" class:got={study.owned(way.id) > 0} style:--way={colourOf(way)} aria-hidden="true"></span>
+                    <span class="way" class:got={study.rewards.owned(way.id) > 0} style:--way={colourOf(way)} aria-hidden="true"></span>
                     {way.name}
                   </button>
                 {/each}
@@ -482,10 +482,10 @@
   </div>
 {:else if tab === "sets"}
   <div class="sets" role="tabpanel" id="panel-sets" aria-labelledby="tab-sets">
-    {#each study.sets as progress (progress.set.id)}
+    {#each study.rewards.sets as progress (progress.set.id)}
       {@const members = sorted.filter((i) => i.set === progress.set.id && i.slot !== "background")}
       {@const reward = backgroundOf(progress.set.id)}
-      {@const foundNames = members.filter((i) => study.owned(i.id) > 0).map((i) => i.name)}
+      {@const foundNames = members.filter((i) => study.rewards.owned(i.id) > 0).map((i) => i.name)}
       {@const stage = coverStage(progress.owned, progress.total)}
       {@const cover = COVERS[progress.set.id]}
       {@const toNext = itemsToNextStage(progress.owned, progress.total)}
@@ -524,7 +524,7 @@
           {[...foundNames, `${members.length - foundNames.length} more to find`].join(" · ")}
         </p>
         {#if reward}
-          {@const have = study.owned(reward.id) > 0}
+          {@const have = study.rewards.owned(reward.id) > 0}
           <div class="reward">
             <span class="reward-art"><LazyMascot look={preview(reward)} size={56} grey={!have} /></span>
             <p class="note">

@@ -35,6 +35,7 @@
   import Lookahead from "#lib/components/Lookahead.svelte";
   import ReviewDialog from "#lib/components/ReviewDialog.svelte";
   import Onboarding from "#lib/components/Onboarding.svelte";
+  import SaveError from "#lib/components/SaveError.svelte";
   import SessionComplete from "#lib/components/SessionComplete.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import { AppleSync } from "#lib/applecal.svelte.ts";
@@ -60,7 +61,7 @@
   let onboarding = $state<boolean | null>(null);
   $effect(() => {
     if (study?.ready && onboarding === null) {
-      onboarding = study.mascot === null && study.courses.length === 0 && (study.state?.completedSessions ?? 0) === 0;
+      onboarding = study.buddy.mascot === null && study.courses.length === 0 && (study.state?.completedSessions ?? 0) === 0;
     }
   });
 
@@ -103,7 +104,7 @@
     let awayTimer: ReturnType<typeof setTimeout> | undefined;
     const pause = () => {
       document.documentElement.classList.toggle("hs-paused", document.hidden || away);
-      study?.setHidden(document.hidden);
+      study?.session.setHidden(document.hidden);
     };
     const blur = () => {
       clearTimeout(awayTimer);
@@ -128,6 +129,7 @@
     };
     if (!study || !updater) return stopPausing;
     study.onCheckUpdates = () => updater.check();
+    updater.beforeInstall = (next) => study.backups.beforeUpdate(next);
     study.open().then(() => {
       calendars?.start();
       apple?.start();
@@ -152,29 +154,29 @@
   {oncontextmenu}
   onkeydown={(e) => {
     // The developer menu has no button: only this key combination, and only with a developer token.
-    if (study?.developer && e.code === "KeyD" && e.altKey && e.shiftKey && (e.metaKey || e.ctrlKey)) {
+    if (study?.devtools.developer && e.code === "KeyD" && e.altKey && e.shiftKey && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       devOpen = !devOpen;
     }
   }}
 />
 
-{#if study?.profile === "debug"}
-  <div class="debug-band" role="status">Debug profile{study.clockOffset ? ` · clock ahead ${Math.round(study.clockOffset / 3_600_000)} h` : ""}</div>
+{#if study?.devtools.profile === "debug"}
+  <div class="debug-band" role="status">Debug profile{study.devtools.clockOffset ? ` · clock ahead ${Math.round(study.devtools.clockOffset / 3_600_000)} h` : ""}</div>
 {/if}
-{#if study?.developer}
+{#if study?.devtools.developer}
   <DevMenu {study} bind:open={devOpen} />
 {/if}
 
 {#if !study}
   {@render children()}
-{:else if study.layout === "compact" && (study.active || study.breakTimer)}
+{:else if study.session.layout === "compact" && (study.session.active || study.session.breakTimer)}
   <CompactTimer {study} />
-{:else if onboarding && !study.active}
+{:else if onboarding && !study.session.active}
   <Onboarding {study} onDone={() => (onboarding = false)} />
-{:else if study.active}
+{:else if study.session.active}
   <FocusView {study} />
-{:else if study.completion}
+{:else if study.session.completion}
   <SessionComplete {study} />
 {:else}
   <div class="shell">
@@ -192,12 +194,15 @@
     <Lookahead onClose={() => (study.lookaheadOpen = false)} />
   {/if}
 {/if}
-{#if study && study.layout !== "compact" && !study.completion}
+{#if study && study.session.layout !== "compact" && !study.session.completion}
   <ReviewDialog {study} />
 {/if}
+{#if study?.saveError}
+  <SaveError {study} />
+{/if}
 <!-- Asked or shown between sessions only, and never over the first-run welcome. -->
-{#if study && study.layout !== "compact" && !study.active && !study.completion && !onboarding}
-  {#if study.weeks && study.weeks.pending.length > 0}
+{#if study && study.session.layout !== "compact" && !study.session.active && !study.session.completion && !onboarding}
+  {#if study.rewards.weeks && study.rewards.weeks.pending.length > 0}
     <FreezeDialog {study} />
   {:else}
     <LevelUp {study} />

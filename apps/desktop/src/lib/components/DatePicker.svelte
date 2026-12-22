@@ -46,7 +46,6 @@
   } = $props();
 
   const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-  const uid = Math.random().toString(36).slice(2, 8);
   const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
   const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const shortDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });

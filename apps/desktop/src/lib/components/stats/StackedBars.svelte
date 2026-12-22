@@ -18,26 +18,34 @@
 <!-- Focus per day or week, stacked by course, with a tooltip per column. -->
 <script lang="ts">
   import { formatMinutes, type StatsBucket } from "@headstart/core";
+  import { labelledColumns } from "#lib/chartLabels.ts";
 
   let {
     buckets,
     colorOf,
     nameOf,
     labelOf,
+    labelGap = 60,
     height = 220,
     print = false,
   }: {
     buckets: StatsBucket[];
     colorOf: (courseId: string | null) => string;
     nameOf: (courseId: string | null) => string;
-    /** The label under a column, or "" to leave it out. */
+    /** The label under a column, or (with index -1) its full name. */
     labelOf: (key: string, index: number) => string;
+    /** The least distance between two labels, in pixels. */
+    labelGap?: number;
     height?: number;
     /** A still picture for the PDF: no hover, smaller text. */
     print?: boolean;
   } = $props();
 
   let hovered = $state<number | null>(null);
+  let width = $state(0);
+  /** The chart's width on an A4 page. It cannot be measured: the page only shows while printing. */
+  const PRINT_WIDTH = 640;
+  const labelled = $derived(labelledColumns(buckets.length, print ? PRINT_WIDTH : width, labelGap));
   const peak = $derived(Math.max(60, ...buckets.map((b) => b.minutes)));
   /** Grid lines at whole hours, at most four. */
   const lines = $derived.by(() => {
@@ -53,7 +61,7 @@
       <span class="line" style:bottom="{(m / peak) * 100}%"><span>{m / 60} h</span></span>
     {/each}
   </div>
-  <div class="cols" role="group" aria-label="Focus over time, by course">
+  <div class="cols" bind:clientWidth={width} role="group" aria-label="Focus over time, by course">
     {#each buckets as bucket, i (bucket.key)}
       <button
         type="button"
@@ -78,7 +86,7 @@
             <span class="seg" style:flex-grow={share.minutes} style:background={colorOf(share.courseId)}></span>
           {/each}
         </span>
-        <span class="label">{labelOf(bucket.key, i)}</span>
+        {#if labelled.has(i)}<span class="label">{labelOf(bucket.key, i)}</span>{/if}
       </button>
     {/each}
   </div>

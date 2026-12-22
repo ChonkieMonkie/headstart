@@ -31,7 +31,7 @@
   import FocusToolsCard from "#lib/components/FocusToolsCard.svelte";
   import Select from "#lib/components/Select.svelte";
   import { useApp } from "#lib/context.ts";
-  import { testNotification } from "#lib/shell.ts";
+  import { backupFiles, testNotification } from "#lib/shell.ts";
 
   const { study, updater, calendars, apple } = useApp();
   const shortcut = /Mac/.test(navigator.userAgent) ? "⌥⇧H" : "Alt+Shift+H";
@@ -618,6 +618,23 @@
 
 <section class="card" aria-labelledby="about-h">
   <h2 id="about-h">About</h2>
+  {#if study.backups.available}
+    <div class="row">
+      <div class="text">
+        <span class="name">Backups</span>
+        <span class="hint" class:bad={study.backups.error}>
+          {#if study.backups.error}
+            The latest copy failed: {study.backups.error}
+          {:else}
+            Your progress is copied once a day (the last 7 are kept) and before every update. The copies stay on this computer.
+          {/if}
+        </span>
+      </div>
+      <div class="control">
+        <button type="button" class="secondary" onclick={() => backupFiles.open().catch((e) => (error = String(e)))}>Show folder</button>
+      </div>
+    </div>
+  {/if}
   <div class="row">
     <div class="text">
       <span class="name">Updates</span>

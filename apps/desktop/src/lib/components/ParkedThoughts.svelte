@@ -27,7 +27,7 @@
 
   let { study }: { study: Study } = $props();
 
-  const thoughts = $derived(study.thoughts);
+  const thoughts = $derived(study.planning.thoughts);
   const today = $derived(localDayKey(study.now));
   const hasCourses = $derived(study.courses.length > 0);
 
@@ -46,11 +46,11 @@
     message = null;
     error = null;
     if (picking === thought.id) picking = null;
-    await study.clearThought(thought.id);
+    await study.planning.clearThought(thought.id);
   }
 
   async function toTodo(thought: Thought, target: { courseId: string; taskId: string | null }): Promise<void> {
-    error = await study.thoughtToTodo(thought.id, target);
+    error = await study.planning.thoughtToTodo(thought.id, target);
     picking = null;
     if (error) return;
     const task = study.task(target.taskId);
@@ -60,7 +60,7 @@
 
   function makeTodo(thought: Thought): void {
     message = null;
-    const home = study.thoughtHome(thought);
+    const home = study.planning.thoughtHome(thought);
     if (home) toTodo(thought, { courseId: home.course.id, taskId: home.taskId });
     else picking = picking === thought.id ? null : thought.id;
   }
@@ -78,7 +78,7 @@
   <section class="card" aria-labelledby="pt-h">
     <div>
       <h2 id="pt-h">
-        {study.breakTimer ? `${plural(thoughts.length, "thought")} parked for your break` : "Parked thoughts"}
+        {study.session.breakTimer ? `${plural(thoughts.length, "thought")} parked for your break` : "Parked thoughts"}
       </h2>
       <p class="sub">Written down during a session so you could keep going. Tick one off when it is handled.</p>
     </div>
@@ -92,7 +92,7 @@
             <span class="text"><MathText text={thought.text} /></span>
             <span class="when">{when(thought)}</span>
             {#if hasCourses}
-              <button type="button" class="secondary" aria-expanded={study.thoughtHome(thought) ? undefined : picking === thought.id} onclick={() => makeTodo(thought)}>
+              <button type="button" class="secondary" aria-expanded={study.planning.thoughtHome(thought) ? undefined : picking === thought.id} onclick={() => makeTodo(thought)}>
                 Make it a study to-do
               </button>
             {/if}

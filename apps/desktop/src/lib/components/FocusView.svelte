@@ -37,8 +37,8 @@
 
   // Do Not Disturb: a small chip says so for 4 s when it turns on (or fails),
   // then only a quiet moon button stays beside the layout buttons.
-  const dndFailed = $derived(!study.dndActive && study.dndError !== null);
-  const dndShown = $derived(study.dndActive || dndFailed);
+  const dndFailed = $derived(!study.session.dndActive && study.session.dndError !== null);
+  const dndShown = $derived(study.session.dndActive || dndFailed);
   let dndChip = $state(false);
   let dndInfo = $state(false);
   let dndWas = false;
@@ -58,20 +58,20 @@
       ? "Do Not Disturb did not turn on. Check Focus tools in Settings after this session."
       : "Do Not Disturb is on until this session ends. You can change it in Focus tools in Settings.",
   );
-  const course = $derived(study.course(study.active?.courseId ?? null));
-  const task = $derived(study.task(study.active?.taskId ?? null));
+  const course = $derived(study.course(study.session.active?.courseId ?? null));
+  const task = $derived(study.task(study.session.active?.taskId ?? null));
   const sessionsToday = $derived(study.stats(1)?.todaySessions ?? 0);
-  const todos = $derived(study.sessionTodos);
+  const todos = $derived(study.session.sessionTodos);
   const fromList = $derived(
-    course ? study.todosOf(course.id).filter((t) => !todos.some((own) => own.id === t.id)) : [],
+    course ? study.planning.todosOf(course.id).filter((t) => !todos.some((own) => own.id === t.id)) : [],
   );
   /** The task's next to-do when the session has none: shown with a checkbox, never as plain text. */
   const nextTodo = $derived(task ? (fromList.find((t) => t.taskId === task.id && !t.done) ?? null) : null);
   async function tickNext(): Promise<void> {
-    const sessionId = study.active?.sessionId;
+    const sessionId = study.session.active?.sessionId;
     if (!nextTodo || !sessionId) return;
-    todoError = await study.assignTodo(nextTodo.id, { sessionId });
-    if (!todoError) await study.toggleTodo({ ...nextTodo, sessionId });
+    todoError = await study.planning.assignTodo(nextTodo.id, { sessionId });
+    if (!todoError) await study.planning.toggleTodo({ ...nextTodo, sessionId });
   }
   // The task a to-do belongs to, only when it is not the session's own task (that is the heading).
   const taskOf = (taskId: string | null) =>
@@ -79,20 +79,20 @@
 
   // Dragging sets the order the session's to-dos are done in.
   async function drop({ id, after, before }: Drop): Promise<void> {
-    todoError = await study.moveTodo(id, { after, before });
+    todoError = await study.planning.moveTodo(id, { after, before });
   }
   const keys = new KeyboardMove(drop, (id) => todos.find((t) => t.id === id)?.text ?? "To-do");
   // Changing what the session is for: "task:<id>", "course:<id>" or "".
   let changing = $state(false);
   let changeError = $state<string | null>(null);
   const target = $derived(task ? `task:${task.id}` : course ? `course:${course.id}` : "");
-  const mode = $derived(study.active?.mode ?? null);
+  const mode = $derived(study.session.active?.mode ?? null);
   const modeGroups = [
     { label: "", options: [{ value: "", label: "No mode" }, ...WORK_MODES.map((m) => ({ value: m, label: MODE_LABELS[m].name, hint: MODE_LABELS[m].hint }))] },
   ];
   async function changeMode(value: string): Promise<void> {
-    const id = study.active?.sessionId;
-    if (id) await study.setMode(id, (value || null) as WorkMode | null);
+    const id = study.session.active?.sessionId;
+    if (id) await study.session.setMode(id, (value || null) as WorkMode | null);
   }
 
   // A click anywhere outside the popover closes it.
@@ -110,7 +110,7 @@
     const [kind, id = null] = value ? value.split(":") : [""];
     const taskId = kind === "task" ? id : null;
     const courseId = kind === "course" ? id : null;
-    changeError = await study.retarget({ courseId, taskId });
+    changeError = await study.session.retarget({ courseId, taskId });
     if (!changeError) changing = false;
   }
   let pickTodo = $state("");
@@ -118,22 +118,22 @@
   let todoError = $state<string | null>(null);
 
   async function addToSession(todoId: string): Promise<void> {
-    const sessionId = study.active?.sessionId;
+    const sessionId = study.session.active?.sessionId;
     if (!todoId || !sessionId) return;
-    todoError = await study.assignTodo(todoId, { sessionId });
+    todoError = await study.planning.assignTodo(todoId, { sessionId });
     pickTodo = "";
   }
 
   async function addNew(): Promise<void> {
-    const sessionId = study.active?.sessionId;
+    const sessionId = study.session.active?.sessionId;
     if (!course || !sessionId || !newTodo.trim()) return;
-    todoError = await study.addTodo({ courseId: course.id, taskId: task?.id ?? null, text: newTodo, target: { sessionId } });
+    todoError = await study.planning.addTodo({ courseId: course.id, taskId: task?.id ?? null, text: newTodo, target: { sessionId } });
     if (!todoError) newTodo = "";
   }
   const RADIUS = 140;
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
   const minutesDone = $derived(
-    study.active ? Math.floor((study.active.plannedMs + study.active.extendedMs - study.remaining) / 60_000) : 0,
+    study.session.active ? Math.floor((study.session.active.plannedMs + study.session.active.extendedMs - study.session.remaining) / 60_000) : 0,
   );
 
   function wantsSpace(target: EventTarget | null): boolean {
@@ -149,7 +149,7 @@
     // a button, a text field or an open list.
     if (event.key !== " " || wantsSpace(event.target)) return;
     event.preventDefault();
-    study.togglePause();
+    study.session.togglePause();
   }
 </script>
 
@@ -218,20 +218,20 @@
           {/if}
         </span>
       {/if}
-      {#if study.layout === "full"}
-        <HoldButton label="Exit full screen" onhold={() => study.setLayout("normal")} />
+      {#if study.session.layout === "full"}
+        <HoldButton label="Exit full screen" onhold={() => study.session.setLayout("normal")} />
       {:else}
-        <button type="button" class="ghost" onclick={() => study.setLayout("full")}>Full screen</button>
-        <button type="button" class="ghost" onclick={() => study.setLayout("compact")}>Compact timer</button>
+        <button type="button" class="ghost" onclick={() => study.session.setLayout("full")}>Full screen</button>
+        <button type="button" class="ghost" onclick={() => study.session.setLayout("compact")}>Compact timer</button>
       {/if}
     </div>
   </header>
 
   <div class="center">
     <div class="stage">
-    {#if study.look}
+    {#if study.buddy.look}
       <div class="buddy">
-        <Mascot look={study.look} mood={study.mood} size={200} />
+        <Mascot look={study.buddy.look} mood={study.buddy.mood} size={200} />
       </div>
     {/if}
     <div class="ring">
@@ -243,12 +243,12 @@
           r={RADIUS}
           class="done"
           stroke-dasharray={CIRCUMFERENCE}
-          stroke-dashoffset={CIRCUMFERENCE * (1 - study.progress)}
+          stroke-dashoffset={CIRCUMFERENCE * (1 - study.session.progress)}
         />
       </svg>
       <div class="readout">
-        <span class="clock" role="timer" aria-live="off">{formatDuration(study.remaining)}</span>
-        <span class="label">{study.paused ? "Paused" : "until your break"}</span>
+        <span class="clock" role="timer" aria-live="off">{formatDuration(study.session.remaining)}</span>
+        <span class="label">{study.session.paused ? "Paused" : "until your break"}</span>
       </div>
     </div>
     </div>
@@ -274,7 +274,7 @@
                   }}
                 />
                 <label class:done={todo.done}>
-                  <input type="checkbox" checked={todo.done} onchange={() => study.toggleTodo(todo)} />
+                  <input type="checkbox" checked={todo.done} onchange={() => study.planning.toggleTodo(todo)} />
                   <span>
                     <span class="todo-text"><MathText text={todo.text} /></span>
                     {#if taskOf(todo.taskId)}<small class="todo-task">{taskOf(todo.taskId)}</small>{/if}
@@ -342,21 +342,21 @@
             class="ghost"
             onclick={() => {
               confirmingEnd = false;
-              study.end();
+              study.session.end();
             }}>End session</button
           >
         </div>
       </div>
     {:else}
       <div class="controls">
-        <button type="button" class="primary" onclick={() => study.togglePause()}>
-          {study.paused ? "Resume" : "Pause"}
+        <button type="button" class="primary" onclick={() => study.session.togglePause()}>
+          {study.session.paused ? "Resume" : "Pause"}
         </button>
-        <button type="button" class="ghost" onclick={() => study.extend(5)}>+5 min</button>
+        <button type="button" class="ghost" onclick={() => study.session.extend(5)}>+5 min</button>
         <button type="button" class="ghost" onclick={() => (confirmingEnd = true)}>End session</button>
       </div>
-      <button type="button" class="link" onclick={() => study.logDistraction()}>
-        Got distracted{study.distractions > 0 ? ` (${study.distractions})` : ""}
+      <button type="button" class="link" onclick={() => study.session.logDistraction()}>
+        Got distracted{study.session.distractions > 0 ? ` (${study.session.distractions})` : ""}
       </button>
     {/if}
   </div>

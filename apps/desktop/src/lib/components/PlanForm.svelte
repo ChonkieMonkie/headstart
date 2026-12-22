@@ -71,13 +71,13 @@
   // The task's to-dos first, then the rest of the course.
   const todos = $derived.by(() => {
     if (!picked) return [];
-    const all = study.todosOf(picked.courseId).filter((t) => t.planId === null);
+    const all = study.planning.todosOf(picked.courseId).filter((t) => t.planId === null);
     return picked.taskId ? [...all.filter((t) => t.taskId === picked.taskId), ...all.filter((t) => t.taskId !== picked.taskId)] : all;
   });
 
   // Dragging sets the order the to-dos are done in, in every list.
   async function drop({ id, after, before }: Drop): Promise<void> {
-    error = await study.moveTodo(id, { after, before });
+    error = await study.planning.moveTodo(id, { after, before });
   }
   const keys = new KeyboardMove(drop, (id) => todos.find((t) => t.id === id)?.text ?? "To-do");
 
@@ -105,7 +105,7 @@
       return;
     }
     for (const todo of todos) {
-      if (chosen.has(todo.id)) await study.assignTodo(todo.id, { planId });
+      if (chosen.has(todo.id)) await study.planning.assignTodo(todo.id, { planId });
     }
     onDone();
   }

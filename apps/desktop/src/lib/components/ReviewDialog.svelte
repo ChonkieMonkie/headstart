@@ -52,7 +52,7 @@
   let error = $state<string | null>(null);
   let busy = $state(false);
 
-  const reviewing = $derived(study.reviewing);
+  const reviewing = $derived(study.reviews.reviewing);
   const sessionId = $derived(reviewing?.queue[reviewing.index] ?? null);
   const finished = $derived(reviewing !== null && sessionId === null);
 
@@ -131,7 +131,7 @@
   async function answer(remembered: boolean): Promise<void> {
     if (busy) return;
     busy = true;
-    error = await study.answerReview(remembered);
+    error = await study.reviews.answerReview(remembered);
     busy = false;
   }
 
@@ -157,7 +157,7 @@
     if (!reviewing) return;
     if (event.key === "Escape") {
       event.preventDefault();
-      study.closeReviews();
+      study.reviews.closeReviews();
       return;
     }
     const target = event.target as HTMLElement | null;
@@ -180,9 +180,9 @@
   <div class="backdrop" role="presentation">
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="review-title">
       {#if finished}
-        <div class="top end"><button type="button" class="close" aria-label="Close" onclick={() => study.closeReviews()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button></div>
+        <div class="top end"><button type="button" class="close" aria-label="Close" onclick={() => study.reviews.closeReviews()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button></div>
         <div class="done">
-          {#if study.look}<Mascot look={study.look} mood="celebrate" size={150} />{/if}
+          {#if study.buddy.look}<Mascot look={study.buddy.look} mood="celebrate" size={150} />{/if}
           <h2 id="review-title">Reviews done</h2>
           {#if summary.answered > 0}
             <p class="lead">
@@ -197,12 +197,12 @@
           {:else}
             <p class="lead">Nothing answered this time. They wait for you.</p>
           {/if}
-          <button type="button" class="primary wide-btn" onclick={() => study.closeReviews()}>Done</button>
+          <button type="button" class="primary wide-btn" onclick={() => study.reviews.closeReviews()}>Done</button>
         </div>
       {:else if current}
         <div class="top">
           <span class="eyebrow">Review {reviewing.index + 1} of {reviewing.queue.length}{current.exam ? " · before the exam" : ""}</span>
-          <button type="button" class="close" aria-label="Close" onclick={() => study.closeReviews()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
+          <button type="button" class="close" aria-label="Close" onclick={() => study.reviews.closeReviews()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
         </div>
         <div class="title">
           <span class="meta">
@@ -214,7 +214,7 @@
 
         {#if !revealed}
           <div class="ask">
-            {#if study.look}<div class="buddy"><Mascot look={study.look} mood="focus" size={84} /></div>{/if}
+            {#if study.buddy.look}<div class="buddy"><Mascot look={study.buddy.look} mood="focus" size={84} /></div>{/if}
             <div class="bubble">
               {#if current.question}
                 <span class="label">Your question</span>
@@ -245,7 +245,7 @@
             <textarea rows="3" bind:value={scratch}></textarea>
           </label>
           <div class="actions">
-            <button type="button" class="link" onclick={() => study.skipReview()}>Skip for today</button>
+            <button type="button" class="link" onclick={() => study.reviews.skipReview()}>Skip for today</button>
             <span class="grow"></span>
             {#if !hint}<button type="button" class="secondary" onclick={() => (hint = true)}>Show a hint</button>{/if}
             <button type="button" class="primary" onclick={() => (revealed = true)}>Show my note</button>
@@ -286,7 +286,7 @@
           <button type="button" class="link edit-link" onclick={startEdit}>Edit note</button>
         {/if}
       {:else}
-        <div class="top end"><button type="button" class="close" aria-label="Close" onclick={() => study.closeReviews()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button></div>
+        <div class="top end"><button type="button" class="close" aria-label="Close" onclick={() => study.reviews.closeReviews()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button></div>
         <p class="lead" id="review-title">This note is no longer there.</p>
       {/if}
     </div>

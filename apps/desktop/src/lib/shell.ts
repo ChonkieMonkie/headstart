@@ -245,15 +245,24 @@ export async function sendAction(action: TrayAction): Promise<void> {
   if (inTauri) await emit(TRAY_ACTION, action);
 }
 
-/** True once if the app was launched with `--start`. */
 /** The developer token file's text, if there is one next to the database. */
 export async function readDeveloperTokenFile(): Promise<string | null> {
   return inTauri ? invoke<string | null>("read_developer_token") : null;
 }
 
+/** True once if the app was launched with `--start`. */
 export async function takeLaunchStart(): Promise<boolean> {
   return inTauri ? invoke<boolean>("take_launch_start") : false;
 }
+
+// Copies of the database. See src-tauri/src/backup.rs.
+
+export const backupFiles = {
+  /** Where to write the copy for a day or a version, or null when the day has one. */
+  start: (label: string) => invoke<string | null>("backup_start", { label }),
+  finish: (label: string) => invoke<void>("backup_finish", { label }),
+  open: () => invoke<void>("open_backups"),
+};
 
 // The distraction guard. See src-tauri/src/guard.rs.
 

@@ -24,7 +24,7 @@
   import type { Study } from "#lib/study.svelte.ts";
 
   let { study }: { study: Study } = $props();
-  const tools = $derived(study.tools);
+  const tools = $derived(study.session.tools);
 
   let support = $state<{ supported: boolean; reason: string | null } | null>(null);
   let quiet = $state<DndStatus | null>(null);
@@ -36,7 +36,7 @@
   function setGuard(on: boolean): void {
     tools.setGuard(on);
     if (on && tools.apps.length === 0) openPicker();
-    study.toolsChanged();
+    study.session.toolsChanged();
   }
 
   // "Add an app": suggestions, the apps open right now, and any other app.
@@ -73,7 +73,7 @@
 
   function add(app: GuardedApp): void {
     tools.add(app);
-    study.toolsChanged();
+    study.session.toolsChanged();
   }
 
   function addTyped(): void {
@@ -85,7 +85,7 @@
 
   function remove(app: GuardedApp): void {
     tools.remove(app);
-    study.toolsChanged();
+    study.session.toolsChanged();
   }
 
   // Do Not Disturb.
@@ -102,7 +102,7 @@
 
   function setQuiet(on: boolean): void {
     tools.setDnd(on);
-    study.toolsChanged();
+    study.session.toolsChanged();
   }
 
   // The setup guide opens as a popup when Do Not Disturb is turned on before
@@ -143,7 +143,7 @@
       await dnd.set(true);
       await new Promise((resolve) => setTimeout(resolve, 10_000));
       // A session that started meanwhile keeps its Focus.
-      if (!study.dndActive) await dnd.set(false);
+      if (!study.session.dndActive) await dnd.set(false);
       trying = "done";
     } catch (error) {
       quietError = String(error);
@@ -372,8 +372,8 @@
         </div>
       </div>
     {/if}
-    {#if study.dndError}
-      <p class="hint missing" role="alert">{study.dndError}</p>
+    {#if study.session.dndError}
+      <p class="hint missing" role="alert">{study.session.dndError}</p>
     {/if}
   {/if}
 </section>

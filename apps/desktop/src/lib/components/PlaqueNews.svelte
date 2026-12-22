@@ -28,7 +28,7 @@
   // The newest tier of each plaque, in the order they came.
   const rows = $derived.by(() => {
     const latest = new Map<string, number>();
-    for (const p of study.newPlaques) latest.set(p.plaqueId, Math.max(p.tier, latest.get(p.plaqueId) ?? 0));
+    for (const p of study.rewards.newPlaques) latest.set(p.plaqueId, Math.max(p.tier, latest.get(p.plaqueId) ?? 0));
     return [...latest].flatMap(([plaqueId, tier]) => {
       const card = plaqueCard(study, plaqueId);
       return card ? [{ card, tier }] : [];

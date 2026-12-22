@@ -128,7 +128,7 @@
       <h1><CourseName {course} /> <span class="dim">· notes</span></h1>
     </div>
     {#if dueHere.length > 0}
-      <button type="button" class="primary" onclick={() => study.openReviews(dueHere)}>Review the {dueHere.length} due</button>
+      <button type="button" class="primary" onclick={() => study.reviews.openReviews(dueHere)}>Review the {dueHere.length} due</button>
     {/if}
   </header>
 

@@ -29,12 +29,12 @@
   let field = $state<HTMLInputElement>();
 
   // The thoughts parked in this session, newest last.
-  const parked = $derived(study.thoughts.filter((t) => t.sessionId === study.active?.sessionId));
+  const parked = $derived(study.planning.thoughts.filter((t) => t.sessionId === study.session.active?.sessionId));
   const SHOWN = 3;
 
   async function park(): Promise<void> {
     if (!text.trim()) return;
-    error = await study.parkThought(text);
+    error = await study.planning.parkThought(text);
     if (!error) text = "";
   }
 

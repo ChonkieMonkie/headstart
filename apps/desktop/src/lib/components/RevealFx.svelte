@@ -49,10 +49,10 @@
     rarity === "legendary"
       ? spread(46, 3).map((r, i) => ({
           left: r * 100,
-          delay: spread(46, 7)[i]! * 0.9,
-          duration: 1.8 + spread(46, 11)[i]! * 1.2,
+          delay: (spread(46, 7)[i] ?? 0) * 0.9,
+          duration: 1.8 + (spread(46, 11)[i] ?? 0) * 1.2,
           hue: ["#F5C542", "#FF8FC0", "#7FD8C0", "#8B5CF6", "#FFFFFF"][i % 5],
-          turn: Math.round(spread(46, 5)[i]! * 720),
+          turn: Math.round((spread(46, 5)[i] ?? 0) * 720),
         }))
       : [],
   );
@@ -62,7 +62,7 @@
 
 <div class="fx {rarity}" style:--fx={color} aria-hidden="true">
   {#if rarity === "rare" || rarity === "legendary"}
-    <svg class="rays" viewBox="0 0 400 400">
+    <svg class="rays" viewBox="0 0 400 400" aria-hidden="true">
       <g fill="var(--fx)" opacity={rarity === "legendary" ? 0.32 : 0.24}>
         {#each Array.from({ length: rarity === "legendary" ? 16 : 10 }) as _, i (i)}
           <polygon points="200,200 192,0 208,0" transform="rotate({i * (rarity === 'legendary' ? 22.5 : 36)} 200 200)" />

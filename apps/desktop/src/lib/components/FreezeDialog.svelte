@@ -23,7 +23,7 @@
 
   let { study }: { study: Study } = $props();
 
-  const weeks = $derived(study.weeks);
+  const weeks = $derived(study.rewards.weeks);
   const count = $derived(weeks?.pending.length ?? 0);
   /** The latest of the missed weeks, to say how it went. */
   const last = $derived(weeks?.history.find((w) => w.week === weeks.pending.at(-1)) ?? null);
@@ -31,7 +31,7 @@
 
   async function answer(use: boolean): Promise<void> {
     busy = true;
-    await study.answerFreeze(use);
+    await study.rewards.answerFreeze(use);
     busy = false;
   }
 </script>
@@ -41,7 +41,7 @@
     <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="fz-h" aria-describedby="fz-t">
       <div class="title">
         <span class="flake" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="20" height="20"><path d="M8 1.5v13M2.4 4.7l11.2 6.6M13.6 4.7L2.4 11.3M8 4l-1.8-1.6M8 4l1.8-1.6M8 12l-1.8 1.6M8 12l1.8 1.6" /></svg>
+          <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="M8 1.5v13M2.4 4.7l11.2 6.6M13.6 4.7L2.4 11.3M8 4l-1.8-1.6M8 4l1.8-1.6M8 12l-1.8 1.6M8 12l1.8 1.6" /></svg>
         </span>
         <h2 id="fz-h">{count === 1 ? "Use a freeze for last week?" : `Use ${count} freezes for the last ${count} weeks?`}</h2>
       </div>

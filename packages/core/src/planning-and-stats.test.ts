@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// M14: plans started at the right time only, sessions drawn where they really
+// Plans started at the right time only, sessions drawn where they really
 // happened, archived courses that come back, term starts, and Stats with its
 // CSV export from one function.
 

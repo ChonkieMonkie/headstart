@@ -73,6 +73,11 @@ export class SqliteEventStore implements EventStore {
     );
   }
 
+  /** Writes a complete copy of the database to a new file. */
+  async copyTo(path: string): Promise<void> {
+    await this.#db.execute("VACUUM INTO $1", [path]);
+  }
+
   /** Empties the log. Only ever used to reset the debug profile. */
   async clearDebugProfile(): Promise<void> {
     await this.#db.execute("DELETE FROM events");

@@ -219,7 +219,7 @@
   async function startNow(): Promise<void> {
     if (!head) return;
     onClose();
-    await study.start({ planId: head.id });
+    await study.session.start({ planId: head.id });
   }
 
   // Beside the anchor when there is room, else on its other side; always on screen.

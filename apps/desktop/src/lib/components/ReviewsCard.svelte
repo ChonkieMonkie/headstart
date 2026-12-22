@@ -37,10 +37,10 @@
 
   const SHOWN = 5;
   const today = $derived(localDayKey(study.now));
-  const due = $derived(study.reviewsToday);
+  const due = $derived(study.reviews.reviewsToday);
   const later = $derived.by(() => {
     const state = study.state;
-    return state ? Math.max(0, dueReviews(state, today).length - due.length - study.skippedReviews.length) : 0;
+    return state ? Math.max(0, dueReviews(state, today).length - due.length - study.reviews.skippedOn(today).length) : 0;
   });
 
   const rows = $derived.by(() => {
@@ -88,10 +88,10 @@
         <p class="sub">Your own notes, back on day 1, 3, 7, 14 and 30. About a minute each.</p>
       </div>
       <div class="buttons">
-        {#if !study.active}
-          <button type="button" class="secondary" onclick={() => study.start({ minutes: 5, mode: "test", withReviews: true })}>As a 5-min session</button>
+        {#if !study.session.active}
+          <button type="button" class="secondary" onclick={() => study.session.start({ minutes: 5, mode: "test", withReviews: true })}>As a 5-min session</button>
         {/if}
-        <button type="button" class="primary" onclick={() => study.openReviews()}>Start {plural(due.length, "review")}</button>
+        <button type="button" class="primary" onclick={() => study.reviews.openReviews()}>Start {plural(due.length, "review")}</button>
       </div>
     </div>
     <ul class="list">

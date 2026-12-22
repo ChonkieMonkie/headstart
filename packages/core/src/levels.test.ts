@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-// M15 (v1.0): a log written by v0.2.0 still opens and gives the same progress,
+// A log written by v0.2.0 still opens and gives the same progress,
 // and the move to 100 levels takes nothing away.
 
 import { ranks } from "@headstart/content";

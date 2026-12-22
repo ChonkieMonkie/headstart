@@ -37,6 +37,8 @@ const EVERY = 6 * 60 * 60 * 1000;
 
 export class Updater {
   status = $state<UpdateStatus>({ kind: "idle" });
+  /** Runs before an update is installed, to copy the database first. */
+  beforeInstall: (version: string) => Promise<void> = async () => {};
   #update: Update | null = null;
   #timer: ReturnType<typeof setInterval> | null = null;
 
@@ -96,6 +98,7 @@ export class Updater {
     let received = 0;
     this.status = { kind: "installing", percent: null };
     try {
+      await this.beforeInstall(update.version);
       await update.downloadAndInstall((event) => {
         if (event.event === "Started") total = event.data.contentLength ?? 0;
         if (event.event === "Progress") received += event.data.chunkLength;

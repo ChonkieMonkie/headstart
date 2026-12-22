@@ -67,26 +67,26 @@
   });
 
   const stats = $derived(study.stats(7));
-  const plans = $derived(study.todayPlans);
-  const next = $derived(study.upNext);
+  const plans = $derived(study.planning.todayPlans);
+  const next = $derived(study.planning.upNext);
   const nextCourse = $derived(next ? study.course(next.courseId) : null);
   const nextTask = $derived(next ? study.task(next.taskId) : null);
-  const nextTodos = $derived(next ? study.todosForPlan(next.id) : []);
+  const nextTodos = $derived(next ? study.planning.todosForPlan(next.id) : []);
   /** A plan more than 30 minutes away stays on its day; the buttons start a fresh session. */
-  const startable = $derived(study.upNextStartable);
-  const runningTask = $derived(study.active ? study.task(study.active.taskId) : null);
-  const runningCourse = $derived(study.active ? study.course(study.active.courseId) : null);
+  const startable = $derived(study.planning.upNextStartable);
+  const runningTask = $derived(study.session.active ? study.task(study.session.active.taskId) : null);
+  const runningCourse = $derived(study.session.active ? study.course(study.session.active.courseId) : null);
   /** A fresh session for the plan's task (or course), leaving the plan on its day. */
   const startFresh = (minutes?: number) =>
     next?.taskId
-      ? study.startTask(next.taskId, minutes ? { minutes } : {})
-      : study.start(minutes ? { minutes } : {});
+      ? study.session.startTask(next.taskId, minutes ? { minutes } : {})
+      : study.session.start(minutes ? { minutes } : {});
   const quickTaskId = $derived(quickTask.startsWith("task:") ? quickTask.slice(5) : "");
   /** The quick start: a task asks which to-dos to bring, no task just starts. */
   const quickStart = (minutes?: number) =>
     quickTaskId
-      ? study.startTask(quickTaskId, minutes ? { minutes } : {})
-      : study.start(minutes ? { minutes } : {});
+      ? study.session.startTask(quickTaskId, minutes ? { minutes } : {})
+      : study.session.start(minutes ? { minutes } : {});
   const plannedLeft = $derived(plans.filter((v) => v.status === "next" || v.status === "planned").length);
   const weekMinutes = $derived(stats?.days.reduce((sum, d) => sum + d.minutes, 0) ?? 0);
 
@@ -139,7 +139,7 @@
   </div>
   <div class="top-actions">
     <span class="shortcut">Shortcut <kbd>{shortcut}</kbd></span>
-    <button type="button" class="primary" disabled={!study.ready} onclick={() => study.start({ auto: true })}>
+    <button type="button" class="primary" disabled={!study.ready} onclick={() => study.session.start({ auto: true })}>
       Start session
     </button>
   </div>
@@ -162,62 +162,62 @@
   </section>
 {/if}
 
-{#if study.breakTimer}
+{#if study.session.breakTimer}
   <section class="card break" aria-label="Break">
     <p>
-      <strong>{study.breakTimer.long ? "Long break" : "Break"}: {formatDuration(study.remaining)} left.</strong>
+      <strong>{study.session.breakTimer.long ? "Long break" : "Break"}: {formatDuration(study.session.remaining)} left.</strong>
       Stand up, drink some water, look out of a window.
     </p>
     <div class="actions">
-      <button type="button" class="primary" onclick={() => study.startNext()}>Start session {study.nextSessionNumber}</button>
-      <button type="button" class="secondary" onclick={() => study.setLayout("compact")}>Compact timer</button>
-      <button type="button" class="secondary" onclick={() => study.skipBreak()}>Skip break</button>
-      <button type="button" class="link" onclick={() => study.doneForToday()}>Done for today</button>
+      <button type="button" class="primary" onclick={() => study.session.startNext()}>Start session {study.session.nextSessionNumber}</button>
+      <button type="button" class="secondary" onclick={() => study.session.setLayout("compact")}>Compact timer</button>
+      <button type="button" class="secondary" onclick={() => study.session.skipBreak()}>Skip break</button>
+      <button type="button" class="link" onclick={() => study.session.doneForToday()}>Done for today</button>
     </div>
   </section>
-{:else if study.breakOver && !study.active}
+{:else if study.session.breakOver && !study.session.active}
   <section class="card break" aria-label="Next session">
     <p>
-      {#if study.startingAt !== null}
-        <strong>Session {study.nextSessionNumber} starts in {Math.max(0, Math.ceil((study.startingAt - study.now) / 1000))} s.</strong>
+      {#if study.session.startingAt !== null}
+        <strong>Session {study.session.nextSessionNumber} starts in {Math.max(0, Math.ceil((study.session.startingAt - study.now) / 1000))} s.</strong>
       {:else}
-        <strong>Ready for session {study.nextSessionNumber}?</strong> Start it when you are, or call it a day.
+        <strong>Ready for session {study.session.nextSessionNumber}?</strong> Start it when you are, or call it a day.
       {/if}
     </p>
     <div class="actions">
-      <button type="button" class="primary" onclick={() => study.startNext()}>Start session {study.nextSessionNumber}</button>
-      {#if study.startingAt !== null}
-        <button type="button" class="secondary" onclick={() => study.cancelAutoStart()}>Not now</button>
+      <button type="button" class="primary" onclick={() => study.session.startNext()}>Start session {study.session.nextSessionNumber}</button>
+      {#if study.session.startingAt !== null}
+        <button type="button" class="secondary" onclick={() => study.session.cancelAutoStart()}>Not now</button>
       {/if}
-      <button type="button" class="link" onclick={() => study.doneForToday()}>Done for today</button>
+      <button type="button" class="link" onclick={() => study.session.doneForToday()}>Done for today</button>
     </div>
   </section>
 {/if}
 
 <ParkedThoughts {study} />
 
-{#if study.ready && !study.mascot}
+{#if study.ready && !study.buddy.mascot}
   <BuddyPicker {study} />
 {/if}
 
-{#if study.waitingCrates.length > 0}
+{#if study.rewards.waitingCrates.length > 0}
   <a class="crate-banner" href="/crates">
     <strong>
-      {study.waitingCrates.length === 1
-        ? `A ${CRATE_INFO[study.waitingCrates[0]?.type ?? "study"].name} is waiting`
-        : `${study.waitingCrates.length} crates are waiting`}
+      {study.rewards.waitingCrates.length === 1
+        ? `A ${CRATE_INFO[study.rewards.waitingCrates[0]?.type ?? "study"].name} is waiting`
+        : `${study.rewards.waitingCrates.length} crates are waiting`}
     </strong>
     <span>Open it</span>
   </a>
 {/if}
 
-{#if study.newPlaques.length > 0}
+{#if study.rewards.newPlaques.length > 0}
   <section class="card plaques" aria-labelledby="np-h">
     <h2 id="np-h">New on your plaque wall</h2>
     <PlaqueNews {study} limit={4} />
     <div class="actions">
-      <a class="secondary as-link" href="/collection?tab=plaques" onclick={() => study.dismissPlaques()}>See your wall</a>
-      <button type="button" class="link" onclick={() => study.dismissPlaques()}>Got it</button>
+      <a class="secondary as-link" href="/collection?tab=plaques" onclick={() => study.rewards.dismissPlaques()}>See your wall</a>
+      <button type="button" class="link" onclick={() => study.rewards.dismissPlaques()}>Got it</button>
     </div>
   </section>
 {/if}
@@ -226,26 +226,26 @@
 
 <WelcomeBack {study} />
 
-{#if !study.weeks?.welcomeBack}
+{#if !study.rewards.weeks?.welcomeBack}
 <section class="card up-next" aria-labelledby="next-h">
   <div class="up-next-row">
-  {#if study.look && study.mascot}
-    <div class="buddy" style:background={MASCOT_TINTS[study.mascot]}>
-      <Mascot look={study.look} mood={study.mood} size={176} />
+  {#if study.buddy.look && study.buddy.mascot}
+    <div class="buddy" style:background={MASCOT_TINTS[study.buddy.mascot]}>
+      <Mascot look={study.buddy.look} mood={study.buddy.mood} size={176} />
     </div>
   {/if}
   <div class="up-next-body">
-  {#if study.look}
-    <p class="bubble">{study.mascotLine}</p>
+  {#if study.buddy.look}
+    <p class="bubble">{study.buddy.mascotLine}</p>
   {/if}
-  {#if study.active}
-    <p class="eyebrow">Running now · since {clockTime(study.active.startedAt)}</p>
+  {#if study.session.active}
+    <p class="eyebrow">Running now · since {clockTime(study.session.active.startedAt)}</p>
     <h2 id="next-h">
       {#if runningCourse}<span class="dot" style:background={courseColor(runningCourse.color)} aria-hidden="true"></span>{/if}
       {runningTask?.title ?? runningCourse?.name ?? "Study session"}
     </h2>
     <div class="actions">
-      <button type="button" class="primary" onclick={() => study.setLayout(study.preferredLayout === "normal" ? "full" : study.preferredLayout)}>Back to the session</button>
+      <button type="button" class="primary" onclick={() => study.session.setLayout(study.session.preferredLayout === "normal" ? "full" : study.session.preferredLayout)}>Back to the session</button>
     </div>
     {#if next}
       <p class="meta later">
@@ -283,11 +283,11 @@
     {/if}
     <div class="actions">
       {#if startable}
-        <button type="button" class="primary" onclick={() => study.start({ planId: next.id })}>Start now</button>
+        <button type="button" class="primary" onclick={() => study.session.start({ planId: next.id })}>Start now</button>
         <button
           type="button"
           class="secondary"
-          onclick={() => study.start({ planId: next.id, minutes: TIMER_PRESETS.justFive.focusMinutes })}
+          onclick={() => study.session.start({ planId: next.id, minutes: TIMER_PRESETS.justFive.focusMinutes })}
         >
           Just 5 minutes
         </button>
@@ -336,7 +336,7 @@
     </p>
     <div class="actions">
       <a class="primary button" href="/courses">Add your first course</a>
-      <button type="button" class="secondary" onclick={() => study.start()}>Just start {study.settings.focusMinutes} min</button>
+      <button type="button" class="secondary" onclick={() => study.session.start()}>Just start {study.settings.focusMinutes} min</button>
     </div>
   {/if}
   </div>
@@ -364,7 +364,7 @@
       <p class="tile-label">Next Study Crate</p>
       <p class="tile-value">{study.summary?.crateProgress ?? 0} of {study.summary?.crateEvery ?? 3}</p>
       <p class="tile-note">
-        {#if study.waitingCrates.length > 0}<a href="/crates">Open your crate</a>{:else}Sessions of 10 minutes or more{/if}
+        {#if study.rewards.waitingCrates.length > 0}<a href="/crates">Open your crate</a>{:else}Sessions of 10 minutes or more{/if}
       </p>
     </div>
     <div class="tile">
@@ -399,7 +399,7 @@
         {@const state = blockStatus(blk)}
         {@const multi = blk.views.length > 1}
         {@const nextOpen = blk.views.find((v) => isOpen(v.status))}
-        {@const todos = blk.views.reduce((n, v) => n + study.todosForPlan(v.plan.id).length, 0)}
+        {@const todos = blk.views.reduce((n, v) => n + study.planning.todosForPlan(v.plan.id).length, 0)}
         <li class:is-next={state.status === "next"}>
           <span class="time">{clockTime(blk.start)}{#if multi}<small>to {clockTime(blk.end)}</small>{/if}</span>
           <span class="bar" style:background={courseColor(first?.course?.color)} aria-hidden="true"></span>
@@ -418,7 +418,7 @@
           <span class="status status-{state.status}">{state.label}</span>
           {#if nextOpen}
             <span class="row-actions">
-              <button type="button" class="small" onclick={() => study.start({ planId: nextOpen.plan.id })}>
+              <button type="button" class="small" onclick={() => study.session.start({ planId: nextOpen.plan.id })}>
                 {multi && nextOpen !== first ? `Start session ${blk.views.indexOf(nextOpen) + 1}` : "Start"}
               </button>
               <button

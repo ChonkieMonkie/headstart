@@ -25,7 +25,7 @@
   let { study }: { study: Study } = $props();
 
   const SHOWN = 12;
-  const weeks = $derived(study.weeks);
+  const weeks = $derived(study.rewards.weeks);
   const rows = $derived((weeks?.history ?? []).slice(-SHOWN).reverse());
 
   const localNoon = (day: string) => {

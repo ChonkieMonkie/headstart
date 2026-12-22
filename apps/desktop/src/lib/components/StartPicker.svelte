@@ -30,16 +30,16 @@
   let startButton = $state<HTMLButtonElement | null>(null);
   let chosen = $state(new Set<string>());
 
-  const choosing = $derived(study.choosing);
+  const choosing = $derived(study.session.choosing);
   const task = $derived(choosing ? study.task(choosing.taskId) : null);
-  const todos = $derived(choosing ? study.startChoices(choosing.taskId) : []);
+  const todos = $derived(choosing ? study.session.startChoices(choosing.taskId) : []);
   const minutes = $derived(choosing?.options.minutes ?? study.settings.focusMinutes);
 
   $effect(() => {
     if (!dialog) return;
     if (choosing && !dialog.open) {
       chosen = new Set(todos.slice(0, 1).map((t) => t.id));
-      mode = choosing.options.mode ?? study.lastModeFor(choosing.taskId);
+      mode = choosing.options.mode ?? study.session.lastModeFor(choosing.taskId);
       dialog.showModal();
       startButton?.focus();
     } else if (!choosing && dialog.open) {
@@ -54,7 +54,7 @@
     chosen = next;
   }
 
-  const start = (ids: string[]) => study.startChosen(ids, mode);
+  const start = (ids: string[]) => study.session.startChosen(ids, mode);
 </script>
 
 <dialog
@@ -62,11 +62,11 @@
   aria-labelledby="start-picker-h"
   oncancel={(e) => {
     e.preventDefault();
-    study.choosing = null;
+    study.session.choosing = null;
   }}
   onclick={(e) => {
     // A click on the backdrop closes it.
-    if (e.target === dialog) study.choosing = null;
+    if (e.target === dialog) study.session.choosing = null;
   }}
 >
   <form
@@ -101,7 +101,7 @@
         Start{chosen.size > 0 ? ` with ${chosen.size}` : ""}
       </button>
       <button type="button" class="secondary" onclick={() => start([])}>Start without to-dos</button>
-      <button type="button" class="link" onclick={() => (study.choosing = null)}>Cancel</button>
+      <button type="button" class="link" onclick={() => (study.session.choosing = null)}>Cancel</button>
     </div>
   </form>
 </dialog>

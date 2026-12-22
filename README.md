@@ -192,6 +192,7 @@ Duplicates turn into **Insight**, which crafts the exact item you are missing. B
 - **Light and dark:** a calm dark theme, a light one, or follow your computer. Picked during setup and changeable any time.
 - **Collection:** a wardrobe for each buddy with every item it can wear, filtered by slot and by what you have or are still missing, and sorted by rarity, name or when you found it; crafting with Insight; set covers; and the plaque wall.
 - **Settings:** theme, session length, breaks, focus tools, reminders, nudges, sound, calendars, your weekly goal and rest day, when your terms start, the weekly look-ahead, reduced motion and a test notification.
+- **Backups:** daily copies of your data and one before every update. **Settings → About → Backups** opens the folder.
 - **Updates:** Headstart checks every six hours, shows a card in the sidebar when a new version is ready, and installs it when you say so, never in the middle of a session.
 
 ## Roadmap
@@ -212,6 +213,7 @@ Headstart sits in your menu bar or tray from morning to night, so it is built to
 - **Small:** a 3 to 5 MB installer (the Linux AppImage bundles its own libraries), using the system's own web view instead of a bundled browser.
 - **Quiet:** the timer runs natively, checks less often when no timer runs, and the tray only redraws when the ring moves a visible step. A hidden window updates every 15 seconds instead of every second, and the tray panel and nudge card are only created the first time they are needed.
 - **Still when unseen:** every animation pauses while the window is hidden or has been in the background for a minute, and reduced motion turns them off.
+- **Careful with your data:** a copy of your database is kept for each of the last seven days you used Headstart, and one from before every update, on your own computer. If something cannot be saved, you see it.
 - **Private:** everything is stored locally in an append-only event log (SQLite). Nothing leaves your computer, unless you turn on Apple Calendar sync, which puts your sessions in your own calendar, or export your stats to a folder you pick. Calendar links are only read, and what they hold stays on your computer. The distraction guard only asks which app is in front, and the apps you guard are kept on this computer, never in the log.
 
 ## Install
@@ -259,7 +261,7 @@ packages/content/     items (with how each is drawn, the bulk of them in themed 
 packages/ui/          design tokens, fonts, the mascot renderer with every item's drawing, the set
                       covers and shared Svelte components
 scripts/              repository tooling, such as the licence check
-.github/workflows/    CI and release builds for all three operating systems
+.github/workflows/    checks, CI and release builds for all three operating systems
 ```
 
 ### Releasing

@@ -48,10 +48,10 @@
       : page.url.pathname.startsWith(href) || (href === "/courses" && page.url.pathname.startsWith("/notes"));
   const level = $derived(study.summary?.level);
   const waiting = $derived(study.summary?.cratesWaiting ?? 0);
-  const rankIndex = $derived(study.rank ? ranks.findIndex((r) => r.id === study.rank?.id) : -1);
+  const rankIndex = $derived(study.rewards.rank ? ranks.findIndex((r) => r.id === study.rewards.rank?.id) : -1);
   const nextRank = $derived(rankIndex >= 0 ? ranks[rankIndex + 1] : undefined);
   // An update never cuts a session or break short: it installs between them.
-  const busy = $derived(study.active !== null || study.breakTimer !== null);
+  const busy = $derived(study.session.active !== null || study.session.breakTimer !== null);
 </script>
 
 <nav class="sidebar" aria-label="Main">
@@ -111,14 +111,14 @@
     <div
       class="level"
       role="group"
-      aria-label="Level {level.level}{study.rank ? `, rank ${study.rank.name}` : ""}{nextRank ? `, ${nextRank.name} at level ${nextRank.level}` : ""}, {level.xpIntoLevel} of {level.xpForNextLevel} XP"
+      aria-label="Level {level.level}{study.rewards.rank ? `, rank ${study.rewards.rank.name}` : ""}{nextRank ? `, ${nextRank.name} at level ${nextRank.level}` : ""}, {level.xpIntoLevel} of {level.xpForNextLevel} XP"
     >
       <div class="level-top">
-        {#if study.rank}
+        {#if study.rewards.rank}
           <span class="badge-wrap">
-            <RankBadge rankId={study.rank.id} size={34} />
+            <RankBadge rankId={study.rewards.rank.id} size={34} />
             <span class="tip" aria-hidden="true">
-              <strong>{study.rank.name}</strong>, rank {rankIndex + 1} of {ranks.length}
+              <strong>{study.rewards.rank.name}</strong>, rank {rankIndex + 1} of {ranks.length}
               {#if nextRank}<br />Next: {nextRank.name} at level {nextRank.level}{:else}<br />The top rank{/if}
             </span>
           </span>
@@ -128,7 +128,7 @@
             <span class="level-name">Level {level.level}</span>
             <span class="level-xp">{level.xpIntoLevel} / {level.xpForNextLevel} XP</span>
           </div>
-          {#if study.rank}<p class="rank">{study.rank.name}</p>{/if}
+          {#if study.rewards.rank}<p class="rank">{study.rewards.rank.name}</p>{/if}
         </div>
       </div>
       <div class="bar" aria-hidden="true">

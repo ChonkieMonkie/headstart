@@ -30,7 +30,7 @@
   let thought = $state("");
   let parkError = $state<string | null>(null);
   let field = $state<HTMLInputElement>();
-  const parkedCount = $derived(study.thoughts.length);
+  const parkedCount = $derived(study.planning.thoughts.length);
 
   async function openPark(): Promise<void> {
     parking = true;
@@ -41,7 +41,7 @@
 
   async function park(): Promise<void> {
     if (thought.trim()) {
-      parkError = await study.parkThought(thought);
+      parkError = await study.planning.parkThought(thought);
       if (parkError) return;
     }
     thought = "";
@@ -49,44 +49,44 @@
   }
 
   const label = $derived(
-    study.breakTimer ? "Break" : study.paused ? "Paused" : "until your break",
+    study.session.breakTimer ? "Break" : study.session.paused ? "Paused" : "until your break",
   );
 </script>
 
 <section class="compact" data-tauri-drag-region aria-label="Compact timer">
   <div class="bar" aria-hidden="true">
-    <div class="bar-fill" style:width="{study.progress * 100}%"></div>
+    <div class="bar-fill" style:width="{study.session.progress * 100}%"></div>
   </div>
   <div class="row" data-tauri-drag-region>
-    {#if study.look}
+    {#if study.buddy.look}
       <div class="buddy" data-tauri-drag-region>
-        <Mascot look={study.look} mood={study.mood} size={50} label="" />
+        <Mascot look={study.buddy.look} mood={study.buddy.mood} size={50} label="" />
       </div>
     {/if}
     <div class="readout" data-tauri-drag-region>
-      <span class="clock" role="timer" data-tauri-drag-region>{formatDuration(study.remaining)}</span>
+      <span class="clock" role="timer" data-tauri-drag-region>{formatDuration(study.session.remaining)}</span>
       <span class="label" data-tauri-drag-region>
         {label}
-        {#if study.dndActive || study.dndError}
-          {@const text = study.dndActive ? "Do Not Disturb is on" : "Do Not Disturb did not turn on"}
-          <svg class="moon" class:failed={!study.dndActive} viewBox="0 0 16 16" width="10" height="10" role="img" aria-label={text}><title>{text}</title><path d="M9.6 1.6a6.6 6.6 0 1 0 4.9 10.3A6 6 0 0 1 9.6 1.6z" /></svg>
+        {#if study.session.dndActive || study.session.dndError}
+          {@const text = study.session.dndActive ? "Do Not Disturb is on" : "Do Not Disturb did not turn on"}
+          <svg class="moon" class:failed={!study.session.dndActive} viewBox="0 0 16 16" width="10" height="10" role="img" aria-label={text}><title>{text}</title><path d="M9.6 1.6a6.6 6.6 0 1 0 4.9 10.3A6 6 0 0 1 9.6 1.6z" /></svg>
         {/if}
       </span>
     </div>
     <div class="buttons">
-      {#if study.active}
-        <button type="button" class="primary" onclick={() => study.togglePause()}>
-          {study.paused ? "Resume" : "Pause"}
+      {#if study.session.active}
+        <button type="button" class="primary" onclick={() => study.session.togglePause()}>
+          {study.session.paused ? "Resume" : "Pause"}
         </button>
-      {:else if study.breakTimer}
-        <button type="button" class="primary" onclick={() => study.skipBreak()}>Skip</button>
+      {:else if study.session.breakTimer}
+        <button type="button" class="primary" onclick={() => study.session.skipBreak()}>Skip</button>
       {/if}
       <button
         type="button"
         class="icon"
         aria-label="Back to the full window"
         title="Back to the full window"
-        onclick={() => study.setLayout("normal")}
+        onclick={() => study.session.setLayout("normal")}
       >
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
@@ -126,7 +126,7 @@
       <p class="hint" data-tauri-drag-region>
         {parkedCount > 0 ? `${parkedCount} parked · drag me anywhere` : "Stays on top. Drag it anywhere."}
       </p>
-      {#if study.active}
+      {#if study.session.active}
         <button type="button" class="small ghost" onclick={openPark}>
           <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>
           Park a thought
